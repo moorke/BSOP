@@ -127,9 +127,8 @@ export const BULK_PRODUCT_NAME_MAPPING = {
   'Turkey (whole)': ['Turkey', 'Whole Turkey'],            // "Turkey" on Week 1-3, "Whole Turkey" on Week 2-4
 };
 
-// Products every Bulk Delivery Order should have; a warning is shown if one
-// is missing. (Tortillas (Corn) and Turkey are often not ordered, so they are
-// not listed.)
+// Products every Bulk Delivery Order should have (kept for checking; not shown
+// while processing).
 export const BULK_EXPECTED_PRODUCTS = [
   'Apples', 'Bananas', 'Grapes', 'Oranges',
   'Cucumbers', 'Lettuce', 'Bell peppers', 'Broccoli', 'Carrots', 'Onions', 'Potatoes', 'Tomatoes',

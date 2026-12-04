@@ -82,7 +82,7 @@ export function extractBulkDelivery(pages) {
  * Write one picklist's quantities into the Totals workbook (in memory).
  * @param {import('./xlsx-patch.js').Workbook} wb
  */
-export function writeBulkToWorkbook(wb, { items, location, totalOrders }, log = () => {}) {
+export function writeBulkToWorkbook(wb, { items, location, totalOrders }) {
   const sheetName = BULK_SHEET_FOR_LOCATION[location];
   const col = BULK_COLUMN_FOR_LOCATION[location];
   if (!sheetName || !col) throw new Error(`Unknown drop-off location "${location}" – add it to js/config.js`);
@@ -102,7 +102,7 @@ export function writeBulkToWorkbook(wb, { items, location, totalOrders }, log = 
   // Clear this location's column first.
   const lastRow = ws.maxRow();
   for (const r of [BULK_TOTAL_ORDERS_ROW, ...Array.from({ length: Math.max(0, lastRow - BULK_FIRST_PRODUCT_ROW + 1) }, (_, i) => BULK_FIRST_PRODUCT_ROW + i)]) {
-    if (ws.hasFormula(r, col)) { log(`Left formula in ${colLetter(col)}${r} alone`, 'warn'); continue; }
+    if (ws.hasFormula(r, col)) continue;          // never wipe a formula
     ws.clear(r, col);
   }
   if (totalOrders != null && /^\d+$/.test(totalOrders)) ws.setNumber(BULK_TOTAL_ORDERS_ROW, col, Number(totalOrders));

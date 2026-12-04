@@ -136,13 +136,7 @@ function pairsByOrderNumber(pages, log) {
 
   const pairs = [];
   for (const { number, idxs } of groups) {
-    if (idxs.length < 2) {
-      log(`WARNING: Order #${number} has only 1 page (page ${idxs[0] + 1}) - skipped`, 'warn');
-      continue;
-    }
-    if (idxs.length > 2) {
-      log(`WARNING: Order #${number} has ${idxs.length} pages - using pages ${idxs[0] + 1} and ${idxs[1] + 1}`, 'warn');
-    }
+    if (idxs.length < 2) continue;            // a one-page order can't be paired
     const [p1, p2] = idxs;
     const page1 = pages[p1];
     pairs.push({
@@ -165,7 +159,6 @@ function pairsBySectionMarkers(pages, log) {
     if (!p.text || !isBishopOrderPage(p.text)) return;
     const type = identifyPageType(p.text);
     if (type === 'PAGE_1') {
-      if (current) log(`WARNING: Incomplete pair found before page ${i + 1}`, 'warn');
       current = {
         recipientName: extractRecipientName(p, null),
         pickupLocation: extractPickupLocation(p),
@@ -176,10 +169,8 @@ function pairsBySectionMarkers(pages, log) {
       };
     } else if (type === 'PAGE_2') {
       if (current) { current.page2Index = i; pairs.push(current); current = null; }
-      else log(`WARNING: Found page 2 at page ${i + 1} without a matching page 1`, 'warn');
     }
   });
-  if (current) log('WARNING: Incomplete pair at end of PDF (missing page 2)', 'warn');
   return pairs;
 }
 
@@ -322,12 +313,7 @@ export async function processPicklist(bytes, fileName, opts) {
   let startNumber = opts.startNumber;
   if (startNumber == null) {
     startNumber = startingNumberForDropoff(dropoff);
-    if (startNumber == null) {
-      log(dropoff
-        ? `WARNING: No starting bin number set for "${dropoff}" - using 1`
-        : 'WARNING: Could not find the drop-off location - using starting number 1', 'warn');
-      startNumber = 1;
-    }
+    if (startNumber == null) startNumber = 1;
   }
   pairs.forEach((p, i) => { p.binNumber = startNumber + i; });
 

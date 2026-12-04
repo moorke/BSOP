@@ -90,10 +90,8 @@ runBtn.addEventListener('click', async () => {
       log(`  Drop-off location: ${data.location}`);
       log(`  Total city orders: ${data.totalOrders ?? '(not found)'}`);
       log(`  Items read: ${data.items.length}`);
-      const r = writeBulkToWorkbook(wb, data, m => log('  ' + m, 'warn'));
+      const r = writeBulkToWorkbook(wb, data);
       log(`  Wrote ${r.matched} quantities to "${r.sheetName}" column ${r.column}`);
-      if (r.missing.length) log(`  Expected but not in the picklist: ${r.missing.join(', ')}`, 'warn');
-      if (r.notWritten.length) log(`  In the picklist but no row on the sheet (not written): ${r.notWritten.join(', ')}`, 'warn');
       log(`  [OK] ${file.name}`, 'ok');
       ok++;
     } catch (e) {
@@ -113,7 +111,7 @@ runBtn.addEventListener('click', async () => {
         log(`[OK] Saved ${TOTALS}`, 'ok');
       } catch (e) {
         log(`ERROR: ${e.message}`, 'err');
-        log('You can also download the updated workbook with the button above.', 'warn');
+        log('You can also download the updated workbook with the button above.');
         downloadBtn.hidden = false;
       }
     } else {
