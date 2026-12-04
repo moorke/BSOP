@@ -5,6 +5,7 @@ import { OVERLAY_FILES } from './config.js';
 import { processPicklist, combinePdfs, loadOverlayBytes } from './overlay.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
 import { bulkDoneFiles, onWeekChange } from './week.js';
+import { outputFolder, canSaveInPlace, setupOutputBar } from './ui-output.js';
 
 /**
  * @param {string}  p     id prefix of the panel's elements ('' or 'late-')
@@ -18,6 +19,8 @@ export function setupOverlayPanel(p, late) {
   const resultsBox = $('results');
   const resultList = $('result-list');
   const log = makeLogger($('log'));
+  const downloadAllBtn = $('download-all');
+  setupOutputBar(p);
 
   const picker = setupPdfPicker({
     drop: $('drop'), input: $('files'), list: $('file-list'), log,
@@ -43,12 +46,15 @@ export function setupOverlayPanel(p, late) {
     });
   }
 
-  function addResult(name, bytes, meta) {
+  // saved: true when the file was written to the output folder (the link then
+  // opens it for viewing/printing instead of downloading it again).
+  function addResult(name, bytes, meta, saved) {
     const blob = new Blob([bytes], { type: 'application/pdf' });
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = name;
+    if (saved) { a.target = '_blank'; a.rel = 'noopener'; a.title = 'Open to view or print'; }
+    else { a.download = name; a.classList.add('dl'); }
     a.textContent = name;
     const span = document.createElement('span');
     span.className = 'meta';
@@ -56,7 +62,24 @@ export function setupOverlayPanel(p, late) {
     li.append(a, span);
     resultList.appendChild(li);
     resultsBox.hidden = false;
+    downloadAllBtn.hidden = !resultList.querySelector('a.dl');
   }
+
+  // Save to the output folder if one is connected; otherwise download.
+  async function deliver(name, bytes, meta) {
+    if (useFolder) {
+      try {
+        await outputFolder.write(name, bytes, { create: true });
+        addResult(name, bytes, `${meta} – saved to ${outputFolder.name}`, true);
+        return `Saved to ${outputFolder.name} as ${name}`;
+      } catch (e) {
+        log(`  ERROR saving ${name}: ${e.message}`, 'err');
+      }
+    }
+    addResult(name, bytes, meta, false);
+    return `Ready to download: ${name}`;
+  }
+  let useFolder = false;
 
   function clearResults() {
     for (const a of resultList.querySelectorAll('a')) URL.revokeObjectURL(a.href);
@@ -64,8 +87,8 @@ export function setupOverlayPanel(p, late) {
     resultsBox.hidden = true;
   }
 
-  $('download-all').addEventListener('click', async () => {
-    for (const a of resultList.querySelectorAll('a')) {
+  downloadAllBtn.addEventListener('click', async () => {
+    for (const a of resultList.querySelectorAll('a.dl')) {
       a.click();
       await new Promise(r => setTimeout(r, 400));   // browsers drop rapid-fire downloads
     }
@@ -78,6 +101,12 @@ export function setupOverlayPanel(p, late) {
 
     runBtn.disabled = true;
     clearResults();
+    // Ask for permission to write to the output folder while this is still a click.
+    useFolder = false;
+    if (canSaveInPlace && outputFolder.connected) {
+      try { useFolder = await outputFolder.ensurePermission(); } catch { useFolder = false; }
+      if (!useFolder) log('Permission to save into the folder was not given – files will be downloaded instead.', 'err');
+    }
     log('');
     log.rule();
     log(`Processing ${files.length} file(s)${late ? ` – late orders starting at bin ${nextBin}` : ''}`, 'head');
@@ -113,9 +142,9 @@ export function setupOverlayPanel(p, late) {
         for (const pr of res.pairs) {
           log(`    Bin ${String(pr.binNumber).padStart(3)}  pages ${pr.page1Index + 1}-${pr.page2Index + 1}  ${pr.recipientName || '(name not found)'}`);
         }
-        addResult(res.outputName, res.outputBytes, `${res.pairs.length} orders, bins ${first}–${last}`);
+        const where = await deliver(res.outputName, res.outputBytes, `${res.pairs.length} orders, bins ${first}–${last}`);
         finished.push(res.outputBytes);
-        log(`  [OK] Saved as ${res.outputName}`, 'ok');
+        log(`  [OK] ${where}`, 'ok');
         ok++;
         recipients += res.pairs.length;
         if (late) nextBin = last + 1;
@@ -129,9 +158,9 @@ export function setupOverlayPanel(p, late) {
     if ($('combine').checked && finished.length >= 2) {
       try {
         const name = late ? 'late_orders_combined_with_overlays.pdf' : 'combined_with_overlays.pdf';
-        addResult(name, await combinePdfs(finished), `all ${recipients} orders in one file`);
+        const where = await deliver(name, await combinePdfs(finished), `all ${recipients} orders in one file`);
         log('');
-        log(`[OK] Combined ${finished.length} files into ${name}`, 'ok');
+        log(`[OK] Combined ${finished.length} files – ${where}`, 'ok');
       } catch (e) {
         log(`ERROR combining files: ${e.message} (the separate files are still available)`, 'err');
       }

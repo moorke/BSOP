@@ -51,6 +51,10 @@ Output files get the location prefix (for example `H_`) and the `_with_overlays`
 Both order-sheet formats are supported: the old format (to Mar 2026) and the new
 format (Dec 2026), where the overlays are moved, rotated and scaled to fit.
 
+**Where finished files go:** choose a folder once with **Choose folder…** (shown above
+the Process button on Overlays and Late Orders); finished PDFs are then saved straight into
+it, and the page remembers it. Without a folder they are downloaded.
+
 ### Late Orders
 
 1. Choose the late-order PDFs.
@@ -119,6 +123,9 @@ python -m http.server 8000
 then open http://localhost:8000.
 
 ## Privacy
+
+Everything is processed in the browser on the computer using the page. Picklists and
+workbooks are never uploaded; only the page itself (this repository) comes from GitHub.
 
 Don't commit picklists or filled-in workbooks to this repository – they contain
 recipients' names. `.gitignore` blocks PDFs and Excel files outside `assets/`.

@@ -120,8 +120,9 @@ export class LinkedFolder {
     return new Uint8Array(await f.arrayBuffer());
   }
 
-  async write(fileName, bytes) {
-    const h = await this._handle(fileName);
+  // Save a file; with {create: true} a new file is made if it isn't there yet.
+  async write(fileName, bytes, { create = false } = {}) {
+    const h = create ? await this.dir.getFileHandle(fileName, { create: true }) : await this._handle(fileName);
     let w;
     try {
       w = await h.createWritable();
