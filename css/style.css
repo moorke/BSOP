@@ -90,6 +90,8 @@ button.small { padding: 5px 12px; font-size: 13px; }
 .note:empty { display: none; }
 #bulk-download { margin-left: 8px; }
 .downloads { margin-top: 12px; }
+button.next { margin-left: 8px; }
+.waiting p { margin: 0 0 10px; color: var(--muted); }
 [hidden] { display: none !important; }
 
 .results { margin-top: 16px; }

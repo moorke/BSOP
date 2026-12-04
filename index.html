@@ -48,6 +48,7 @@
         <h2><span id="bulk-run-num" class="num">2</span> Process</h2>
         <button id="bulk-run" class="primary" disabled>Enter Bulk Totals</button>
         <button id="bulk-download" class="secondary" hidden>Download updated workbook</button>
+        <button id="bulk-next" class="primary next" hidden>Next: Enter Orders &rarr;</button>
       </div>
 
       <details class="log-box" open>
@@ -61,11 +62,11 @@
         recipient on the drop-off location's sheet in the Truck workbook (Truck_Wk_1-3.xlsx or Truck_Wk_2-4.xlsx).</p>
 
       <div class="step">
-        <h2><span class="num">1</span> Choose picklist PDFs</h2>
-        <label id="orders-drop" class="drop">
-          <input id="orders-files" type="file" accept="application/pdf,.pdf" multiple>
-          <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
-        </label>
+        <h2><span class="num">1</span> This week's picklists</h2>
+        <div id="orders-waiting" class="waiting">
+          <p>Run <strong>Bulk Totals</strong> first – Orders uses the same picklists, so you won't need to choose them again.</p>
+          <button id="orders-go-bulk" class="secondary">Go to Bulk Totals</button>
+        </div>
         <ul id="orders-file-list" class="file-list"></ul>
       </div>
 

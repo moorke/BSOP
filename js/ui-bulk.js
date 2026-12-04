@@ -6,10 +6,12 @@ import { downloadBytes } from './workbook-file.js';
 import { excelFolder, canSaveInPlace, onFolderChange, folderReady } from './ui-folder.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
 import { EXCEL_FILES } from './config.js';
+import { setBulkDone, clearBulkDone, showTab } from './week.js';
 
 const $ = id => document.getElementById(id);
 const runBtn = $('bulk-run');
 const downloadBtn = $('bulk-download');
+const nextBtn = $('bulk-next');
 const fallbackStep = $('bulk-wb-step');      // only for browsers that can't use the folder
 const wbInput = $('bulk-wb-input');
 const log = makeLogger($('bulk-log'));
@@ -20,8 +22,10 @@ let lastSaved = null;
 
 const picker = setupPdfPicker({
   drop: $('bulk-drop'), input: $('bulk-files'), list: $('bulk-file-list'), log,
-  onChange: () => updateRunState(),
+  onChange: () => { clearBulkDone(); nextBtn.hidden = true; updateRunState(); },
 });
+
+nextBtn.addEventListener('click', () => showTab('orders'));
 
 function updateRunState() {
   const haveWorkbook = canSaveInPlace ? excelFolder.connected : !!fallbackFile;
@@ -44,6 +48,8 @@ downloadBtn.addEventListener('click', () => {
 runBtn.addEventListener('click', async () => {
   runBtn.disabled = true;
   downloadBtn.hidden = true;
+  nextBtn.hidden = true;
+  clearBulkDone();
   const inPlace = canSaveInPlace;
 
   // Ask for permission to edit the folder first, while this still counts as a click.
@@ -80,6 +86,7 @@ runBtn.addEventListener('click', async () => {
   }
 
   let ok = 0, failed = 0;
+  const done = [];
   for (const [i, file] of files.entries()) {
     log('');
     log(`[${i + 1}/${files.length}] ${file.name}`, 'head');
@@ -93,6 +100,7 @@ runBtn.addEventListener('click', async () => {
       const r = writeBulkToWorkbook(wb, data);
       log(`  Wrote ${r.matched} quantities to "${r.sheetName}" column ${r.column}`);
       log(`  [OK] ${file.name}`, 'ok');
+      done.push(file);
       ok++;
     } catch (e) {
       console.error(e);
@@ -105,10 +113,12 @@ runBtn.addEventListener('click', async () => {
     const bytes = wb.save();
     lastSaved = { bytes, name: wbName };
     log('');
+    let saved = !inPlace;
     if (inPlace) {
       try {
         await excelFolder.write(TOTALS, bytes);
         log(`[OK] Saved ${TOTALS}`, 'ok');
+        saved = true;
       } catch (e) {
         log(`ERROR: ${e.message}`, 'err');
         log('You can also download the updated workbook with the button above.');
@@ -118,6 +128,10 @@ runBtn.addEventListener('click', async () => {
       downloadBytes(bytes, wbName);
       log(`[OK] Downloaded the updated ${wbName} – replace your copy with it.`, 'ok');
       downloadBtn.hidden = false;
+    }
+    if (saved) {
+      setBulkDone(done);           // Orders uses these same picklists
+      nextBtn.hidden = false;
     }
   }
 

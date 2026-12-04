@@ -4,7 +4,8 @@ import { readPicklistOrders, writeOrdersToWorkbook, workbookKeyFor } from './ord
 import { Workbook } from './xlsx-patch.js';
 import { downloadBytes } from './workbook-file.js';
 import { excelFolder, canSaveInPlace, onFolderChange, folderReady } from './ui-folder.js';
-import { makeLogger, setupPdfPicker } from './ui-common.js';
+import { makeLogger } from './ui-common.js';
+import { bulkDoneFiles, onWeekChange, showTab } from './week.js';
 import { EXCEL_FILES } from './config.js';
 
 const $ = id => document.getElementById(id);
@@ -16,14 +17,32 @@ const log = makeLogger($('orders-log'));
 
 let fallbackFiles = new Map();     // workbook file name -> File (browsers without folder access)
 
-const picker = setupPdfPicker({
-  drop: $('orders-drop'), input: $('orders-files'), list: $('orders-file-list'), log,
-  onChange: () => updateRunState(),
-});
+const waiting = $('orders-waiting');
+const fileList = $('orders-file-list');
+$('orders-go-bulk').addEventListener('click', () => showTab('bulk'));
+
+// Orders always uses the picklists Bulk Totals has just processed.
+function showPicklists() {
+  const files = bulkDoneFiles();
+  waiting.hidden = files.length > 0;
+  fileList.innerHTML = '';
+  for (const f of files) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    const size = document.createElement('span');
+    name.textContent = f.name;
+    size.className = 'size';
+    size.textContent = `${Math.round(f.size / 1024)} KB`;
+    li.append(name, size);
+    fileList.appendChild(li);
+  }
+  updateRunState();
+}
+onWeekChange(showPicklists);
 
 function updateRunState() {
   const haveWorkbooks = canSaveInPlace ? excelFolder.connected : fallbackFiles.size > 0;
-  runBtn.disabled = !(picker.files.length && haveWorkbooks);
+  runBtn.disabled = !(bulkDoneFiles().length && haveWorkbooks);
 }
 
 fallbackStep.hidden = canSaveInPlace;
@@ -64,7 +83,7 @@ runBtn.addEventListener('click', async () => {
     }
   }
 
-  const files = picker.files;
+  const files = bulkDoneFiles();
   log('');
   log.rule();
   log(`Orders for ${files.length} file(s)`, 'head');
@@ -136,8 +155,6 @@ runBtn.addEventListener('click', async () => {
 });
 
 folderReady.then(() => {
-  updateRunState();
-  log(canSaveInPlace
-    ? 'Ready. Choose picklist PDF file(s); orders go into the Truck workbooks.'
-    : 'Ready. Choose picklist PDF file(s) and the Truck workbook(s).');
+  showPicklists();
+  log('Ready. Run Bulk Totals first; Orders then uses the same picklists.');
 });

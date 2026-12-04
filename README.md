@@ -24,7 +24,11 @@ the storehouse computers.
 
 ### Orders
 
-1. Choose one or more picklist PDFs.
+Run **Bulk Totals** first. When it finishes, click **Next: Enter Orders →**: the
+Orders tab uses the same picklists, so they are not chosen again. (If the page is
+reloaded in between, run Bulk Totals again first – it is safe to re-run.)
+
+1. Check the picklists listed (the ones Bulk Totals just processed).
 2. Click **Enter Orders**. Each recipient's order goes on one row (from row 4) of the
    drop-off location's sheet in `Truck_Wk_1-3.xlsx` or `Truck_Wk_2-4.xlsx`: name, ward
    and the quantity ordered for each item column. The sheet's Name-to-Turkey columns
@@ -87,6 +91,7 @@ index.html            the page
 css/style.css         styling
 js/app.js             tabs
 js/ui-*.js            page wiring for each tab
+js/week.js            this week's picklists, shared from Bulk Totals to Orders
 js/overlay.js         overlay logic (port of overlay_*.py)
 js/bulk.js            bulk totals logic (port of pdf_extractor.py / excel_writer.py)
 js/orders.js          orders logic (port of bishops_extractor.py / bishops_excel_writer.py)
