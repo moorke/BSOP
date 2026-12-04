@@ -48,7 +48,6 @@
         <h2><span id="bulk-run-num" class="num">2</span> Process</h2>
         <button id="bulk-run" class="primary" disabled>Enter Bulk Totals</button>
         <button id="bulk-download" class="secondary" hidden>Download updated workbook</button>
-        <button id="bulk-next" class="primary next" hidden>Next: Enter Orders &rarr;</button>
       </div>
 
       <details class="log-box" open>
@@ -78,7 +77,6 @@
       <div class="step">
         <h2><span id="orders-run-num" class="num">2</span> Process</h2>
         <button id="orders-run" class="primary" disabled>Enter Orders</button>
-        <button id="orders-next" class="primary next" hidden>Next: Apply Overlays &rarr;</button>
         <div id="orders-downloads" class="row downloads" hidden></div>
       </div>
 
@@ -111,11 +109,10 @@
           <span id="out-text"></span>
           <button id="out-btn" class="secondary small" hidden></button>
         </div>
-        <button id="run" class="primary" disabled>Apply Overlays and Bin Numbers</button>
+        <button id="run" class="primary" disabled>Apply Overlays</button>
         <div id="results" class="results" hidden>
           <h3>Finished files</h3>
           <ul id="result-list"></ul>
-          <button id="download-all" class="secondary">Download all</button>
         </div>
       </div>
 
@@ -153,11 +150,10 @@
           <span id="late-out-text"></span>
           <button id="late-out-btn" class="secondary small" hidden></button>
         </div>
-        <button id="late-run" class="primary" disabled>Apply Overlays and Bin Numbers</button>
+        <button id="late-run" class="primary" disabled>Apply Overlays</button>
         <div id="late-results" class="results" hidden>
           <h3>Finished files</h3>
           <ul id="late-result-list"></ul>
-          <button id="late-download-all" class="secondary">Download all</button>
         </div>
       </div>
 

@@ -6,12 +6,11 @@ import { downloadBytes } from './workbook-file.js';
 import { excelFolder, canSaveInPlace, onFolderChange, folderReady } from './ui-folder.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
 import { EXCEL_FILES } from './config.js';
-import { setBulkDone, clearBulkDone, showTab } from './week.js';
+import { setBulkDone, clearBulkDone } from './week.js';
 
 const $ = id => document.getElementById(id);
 const runBtn = $('bulk-run');
 const downloadBtn = $('bulk-download');
-const nextBtn = $('bulk-next');
 const fallbackStep = $('bulk-wb-step');      // only for browsers that can't use the folder
 const wbInput = $('bulk-wb-input');
 const log = makeLogger($('bulk-log'));
@@ -22,10 +21,8 @@ let lastSaved = null;
 
 const picker = setupPdfPicker({
   drop: $('bulk-drop'), input: $('bulk-files'), list: $('bulk-file-list'), log,
-  onChange: () => { clearBulkDone(); nextBtn.hidden = true; updateRunState(); },
+  onChange: () => { clearBulkDone(); updateRunState(); },
 });
-
-nextBtn.addEventListener('click', () => showTab('orders'));
 
 function updateRunState() {
   const haveWorkbook = canSaveInPlace ? excelFolder.connected : !!fallbackFile;
@@ -48,7 +45,6 @@ downloadBtn.addEventListener('click', () => {
 runBtn.addEventListener('click', async () => {
   runBtn.disabled = true;
   downloadBtn.hidden = true;
-  nextBtn.hidden = true;
   clearBulkDone();
   const inPlace = canSaveInPlace;
 
@@ -131,7 +127,6 @@ runBtn.addEventListener('click', async () => {
     }
     if (saved) {
       setBulkDone(done);           // Orders uses these same picklists
-      nextBtn.hidden = false;
     }
   }
 

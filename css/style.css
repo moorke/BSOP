@@ -96,7 +96,6 @@ button.small { padding: 5px 12px; font-size: 13px; }
   font-size: 14px; color: var(--muted); background: #fafbfc;
 }
 .out-bar.ok { border-color: #b8d8bf; background: #f1f8f2; color: var(--ink); }
-button.next { margin-left: 8px; }
 .waiting p { margin: 0 0 10px; color: var(--muted); }
 [hidden] { display: none !important; }
 

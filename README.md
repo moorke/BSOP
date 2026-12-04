@@ -24,8 +24,8 @@ the storehouse computers.
 
 ### Orders
 
-Run **Bulk Totals** first. When it finishes, click **Next: Enter Orders →**: the
-Orders tab uses the same picklists, so they are not chosen again. (If the page is
+Run **Bulk Totals** first. The Orders tab then uses the same picklists, so they
+are not chosen again. (If the page is
 reloaded in between, run Bulk Totals again first – it is safe to re-run.)
 
 1. Check the picklists listed (the ones Bulk Totals just processed).
@@ -39,12 +39,11 @@ in `js/config.js` (English and Spanish). Both workbooks are in the Excel Files f
 
 ### Overlays
 
-Can be run on its own at any time. After Bulk Totals and Orders, click
-**Next: Apply Overlays →** on the Orders tab: this week's picklists are already
-loaded (choosing different files here is still possible).
+Can be run on its own at any time. After Bulk Totals, this week's picklists are
+already loaded here (choosing different files is still possible).
 
 1. Choose the week's picklist PDFs (or use the ones already loaded).
-2. Click **Apply Overlays and Bin Numbers** and download the finished files.
+2. Click **Apply Overlays** and download the finished files.
 
 Bin numbers start at each drop-off location's number (`BIN_NUMBER_MAP` in `js/config.js`).
 Output files get the location prefix (for example `H_`) and the `_with_overlays` suffix.
@@ -59,7 +58,7 @@ it, and the page remembers it. Without a folder they are downloaded.
 
 1. Choose the late-order PDFs.
 2. Enter the starting bin number. Numbering continues across all the files.
-3. Optionally combine everything into one PDF, then click **Apply Overlays and Bin Numbers**.
+3. Optionally combine everything into one PDF, then click **Apply Overlays**.
 
 ### Renaming
 

@@ -19,7 +19,6 @@ export function setupOverlayPanel(p, late) {
   const resultsBox = $('results');
   const resultList = $('result-list');
   const log = makeLogger($('log'));
-  const downloadAllBtn = $('download-all');
   setupOutputBar(p);
 
   const picker = setupPdfPicker({
@@ -62,7 +61,6 @@ export function setupOverlayPanel(p, late) {
     li.append(a, span);
     resultList.appendChild(li);
     resultsBox.hidden = false;
-    downloadAllBtn.hidden = !resultList.querySelector('a.dl');
   }
 
   // Save to the output folder if one is connected; otherwise download.
@@ -87,12 +85,6 @@ export function setupOverlayPanel(p, late) {
     resultsBox.hidden = true;
   }
 
-  downloadAllBtn.addEventListener('click', async () => {
-    for (const a of resultList.querySelectorAll('a.dl')) {
-      a.click();
-      await new Promise(r => setTimeout(r, 400));   // browsers drop rapid-fire downloads
-    }
-  });
 
   runBtn.addEventListener('click', async () => {
     const files = picker.files;
