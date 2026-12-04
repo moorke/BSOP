@@ -170,6 +170,8 @@ export const ORDERS_HEADER_ROW = 2;          // column headings (Name, Ward, App
 export const ORDERS_FIRST_ROW = 4;           // first recipient row
 export const ORDERS_LAST_ROW = 43;           // rows 4-43 are cleared before writing
 // Columns cleared: from "Name" to the last heading before the second "#" column.
+// The ward goes in the "Ward" column, or in the column right after "Name" when
+// that heading cell is blank.
 
 // Order-sheet item name -> column heading in the Truck sheets (case-sensitive).
 // Names not listed are matched to a heading as they are; items with no

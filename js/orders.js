@@ -361,12 +361,20 @@ export function writeOrdersToWorkbook(wb, location, orders) {
     for (let c = nameCol; c <= lastCol; c++) if (!ws.hasFormula(r, c)) ws.clear(r, c);
   }
 
+  // Ward column: the "Ward" heading, or – on sheets where that heading cell is
+  // blank (e.g. Salem, CedarMill) – the blank column right after "Name".
+  let wardCol = columnFor.get('Ward') ?? null;
+  if (wardCol === null) {
+    const next = header.get(nameCol + 1);
+    if (next == null || String(next).trim() === '') wardCol = nameCol + 1;
+  }
+
   const notInSheet = new Set();
   let row = ORDERS_FIRST_ROW;
   for (const o of orders) {
     if (row > ORDERS_LAST_ROW) throw new Error(`More than ${ORDERS_LAST_ROW - ORDERS_FIRST_ROW + 1} orders – the sheet has no more rows`);
     if (columnFor.has('Name')) ws.setString(row, columnFor.get('Name'), o.recipient);
-    if (columnFor.has('Ward')) ws.setString(row, columnFor.get('Ward'), o.ward);
+    if (wardCol !== null) ws.setString(row, wardCol, o.ward);
     for (const it of o.items) {
       const heading = ORDERS_PRODUCT_NAME_MAPPING[it.item] ?? it.item;
       if (!columnFor.has(heading)) { notInSheet.add(heading); continue; }
@@ -379,6 +387,7 @@ export function writeOrdersToWorkbook(wb, location, orders) {
   }
   return {
     sheetName,
+    wardColumn: wardCol !== null ? colLetter(wardCol) : null,
     rows: `${ORDERS_FIRST_ROW}–${row - 1}`,
     cleared: `${colLetter(nameCol)}${ORDERS_FIRST_ROW}:${colLetter(lastCol)}${ORDERS_LAST_ROW}`,
     notInSheet: [...notInSheet],
