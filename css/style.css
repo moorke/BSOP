@@ -116,4 +116,5 @@ button.small { padding: 5px 12px; font-size: 13px; }
 .log-box pre .err { color: var(--err); font-weight: 600; }
 .log-box pre .head { color: var(--accent-dark); font-weight: 600; }
 
+.foot .version { float: right; }
 .foot { color: var(--muted); font-size: 12px; padding-top: 10px; padding-bottom: 24px; }
