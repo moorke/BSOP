@@ -2,6 +2,7 @@
 
 import './ui-folder.js';
 import './ui-overlay.js';
+import './ui-late.js';
 import './ui-bulk.js';
 
 // Tabs that work with the Excel workbooks show the folder bar.

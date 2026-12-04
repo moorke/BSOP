@@ -231,7 +231,7 @@ export function filenamePrefixFor(location) {
   return '';
 }
 
-function hasPrefix(stem) {
+export function hasPrefix(stem) {
   const i = stem.indexOf('_');
   if (i < 0) return false;
   const part = stem.slice(0, i);

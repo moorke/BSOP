@@ -1,8 +1,8 @@
 // The "Excel Files" folder bar shown on the Bulk Totals and Orders tabs.
 
-import { ExcelFolder, canSaveInPlace } from './workbook-file.js';
+import { LinkedFolder, canSaveInPlace } from './workbook-file.js';
 
-export const excelFolder = new ExcelFolder();
+export const excelFolder = new LinkedFolder('excel-folder');
 export { canSaveInPlace };
 
 const bar = document.getElementById('folder-bar');

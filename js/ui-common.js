@@ -4,7 +4,7 @@ export function makeLogger(pre) {
   const log = (msg, cls) => {
     const line = document.createElement('div');
     if (cls) line.className = cls;
-    line.textContent = msg;
+    line.textContent = msg || '\u00a0';   // keep blank lines visible
     pre.appendChild(line);
     pre.scrollTop = pre.scrollHeight;
   };

@@ -9,24 +9,29 @@ the storehouse computers.
 
 | Module | Status |
 |---|---|
-| Overlays & Bin Numbers (includes Late Orders) | ✅ Ready |
+| Overlays & Bin Numbers | ✅ Ready |
+| Late Orders | ✅ Ready |
 | Bulk Totals | ✅ Ready |
 | Orders | Planned |
 
 ### Overlays & Bin Numbers
 
-1. Choose one or more picklist PDFs.
-2. Choose how bin numbers start:
-   - **Regular picklists** – each file starts at its drop-off location's number (see `BIN_NUMBER_MAP`).
-   - **Late orders** – start at a number you type in, and keep counting across all the files.
-3. Optionally combine all the results into one PDF for printing.
-4. Click **Apply Overlays and Bin Numbers** and download the finished files.
+1. Choose the week's picklist PDFs.
+2. Click **Apply Overlays and Bin Numbers** and download the finished files.
 
-Output files get the location prefix (for example `H_`) and the `_with_overlays`
-suffix, so the separate “Rename Files” step is no longer needed.
-
+Bin numbers start at each drop-off location's number (`BIN_NUMBER_MAP` in `js/config.js`).
+Output files get the location prefix (for example `H_`) and the `_with_overlays` suffix.
 Both order-sheet formats are supported: the old format (to Mar 2026) and the new
 format (Dec 2026), where the overlays are moved, rotated and scaled to fit.
+
+### Late Orders
+
+0. *(Optional)* **Rename Files** adds the location prefix to `order*.pdf` and
+   `picklist*.pdf` files in the Downloads folder, the same as the old program. The first
+   time on each computer, choose the Downloads folder; it is remembered. (Edge or Chrome.)
+1. Choose the late-order PDFs.
+2. Enter the starting bin number. Numbering continues across all the files.
+3. Optionally combine everything into one PDF, then click **Apply Overlays and Bin Numbers**.
 
 ### Bulk Totals
 
@@ -68,6 +73,7 @@ js/app.js             tabs
 js/ui-*.js            page wiring for each tab
 js/overlay.js         overlay logic (port of overlay_*.py)
 js/bulk.js            bulk totals logic (port of pdf_extractor.py / excel_writer.py)
+js/rename.js          Late Orders file renaming (port of rename_file.py)
 js/pdf-text.js        PDF text extraction (pdfplumber-style words and lines)
 js/xlsx-patch.js      edits individual cells inside an .xlsx without touching the rest
 js/workbook-file.js   opening / saving workbooks in the Excel Files folder

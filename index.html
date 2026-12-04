@@ -12,6 +12,7 @@
       <h1>Bishops Storehouse Orders Processor</h1>
       <nav class="tabs" role="tablist">
         <button class="tab active" role="tab" data-panel="overlay">Overlays &amp; Bin Numbers</button>
+        <button class="tab" role="tab" data-panel="late">Late Orders</button>
         <button class="tab" role="tab" data-panel="bulk">Bulk Totals</button>
         <button class="tab" role="tab" data-panel="orders" disabled title="Coming soon">Orders</button>
       </nav>
@@ -25,8 +26,8 @@
     </div>
 
     <section id="panel-overlay" class="panel">
-      <p class="lead">Adds the form overlays and bin numbers to Bishop's Order picklists.
-        Your files stay on this computer – nothing is uploaded.</p>
+      <p class="lead">Adds the form overlays and bin numbers to the week's picklists. Bin numbers
+        start at each drop-off location's number. Your files stay on this computer – nothing is uploaded.</p>
 
       <div class="step">
         <h2><span class="num">1</span> Choose picklist PDFs</h2>
@@ -38,25 +39,11 @@
       </div>
 
       <div class="step">
-        <h2><span class="num">2</span> Bin numbers</h2>
-        <label class="radio">
-          <input type="radio" name="mode" value="auto" checked>
-          <span><strong>Regular picklists</strong> – start from each drop-off location's bin number</span>
-        </label>
-        <label class="radio">
-          <input type="radio" name="mode" value="late">
-          <span><strong>Late orders</strong> – start at
-            <input id="start-number" type="number" min="1" step="1" inputmode="numeric" disabled>
-            and continue across all files</span>
-        </label>
+        <h2><span class="num">2</span> Process</h2>
         <label class="check">
           <input id="combine" type="checkbox">
           <span>Also combine all files into one PDF (for printing in one go)</span>
         </label>
-      </div>
-
-      <div class="step">
-        <h2><span class="num">3</span> Process</h2>
         <button id="run" class="primary" disabled>Apply Overlays and Bin Numbers</button>
         <div id="results" class="results" hidden>
           <h3>Finished files</h3>
@@ -68,6 +55,55 @@
       <details class="log-box" open>
         <summary>Processing status</summary>
         <pre id="log" aria-live="polite"></pre>
+      </details>
+    </section>
+
+    <section id="panel-late" class="panel" hidden>
+      <p class="lead">Adds the form overlays and bin numbers to late orders, starting at the bin
+        number you enter and continuing across all the files.</p>
+
+      <div class="step">
+        <h2><span class="num">0</span> Prepare files <span class="optional">(optional)</span></h2>
+        <p class="note-inline">Adds the location prefix (for example <code>H_</code>) to
+          <code>order*.pdf</code> and <code>picklist*.pdf</code> files in Downloads.</p>
+        <div class="row">
+          <button id="late-rename" class="secondary">Rename Files</button>
+          <button id="late-rename-folder" class="secondary small" hidden>Change folder…</button>
+          <span id="late-rename-status" class="note-inline"></span>
+        </div>
+      </div>
+
+      <div class="step">
+        <h2><span class="num">1</span> Choose late-order PDFs</h2>
+        <label id="late-drop" class="drop">
+          <input id="late-files" type="file" accept="application/pdf,.pdf" multiple>
+          <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
+        </label>
+        <ul id="late-file-list" class="file-list"></ul>
+      </div>
+
+      <div class="step">
+        <h2><span class="num">2</span> Starting bin number</h2>
+        <input id="late-start-number" class="big-number" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 200">
+      </div>
+
+      <div class="step">
+        <h2><span class="num">3</span> Process</h2>
+        <label class="check">
+          <input id="late-combine" type="checkbox">
+          <span>Also combine all files into one PDF (for printing in one go)</span>
+        </label>
+        <button id="late-run" class="primary" disabled>Apply Overlays and Bin Numbers</button>
+        <div id="late-results" class="results" hidden>
+          <h3>Finished files</h3>
+          <ul id="late-result-list"></ul>
+          <button id="late-download-all" class="secondary">Download all</button>
+        </div>
+      </div>
+
+      <details class="log-box" open>
+        <summary>Processing status</summary>
+        <pre id="late-log" aria-live="polite"></pre>
       </details>
     </section>
 

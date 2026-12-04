@@ -61,7 +61,13 @@ body {
 
 .radio, .check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
 .radio input[type=radio], .check input { margin-top: 4px; }
-#start-number { width: 80px; padding: 2px 6px; font: inherit; }
+.big-number { width: 140px; padding: 7px 10px; font: inherit; font-size: 17px; border: 1px solid var(--line); border-radius: 6px; }
+.optional { color: var(--muted); font-weight: 400; font-size: 14px; }
+.note-inline { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.row .note-inline { margin: 0; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+code { background: #eef1f3; padding: 0 4px; border-radius: 3px; font-size: 13px; }
+.check + button.primary { margin-top: 10px; }
 
 button.primary, button.secondary {
   font: inherit; font-weight: 600; border-radius: 6px; cursor: pointer; padding: 9px 18px;

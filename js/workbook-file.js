@@ -37,12 +37,18 @@ async function idbSet(key, value) {
 }
 
 // ---------------------------------------------------------------------------
-// The "Excel Files" folder. Connected once per computer (Edge/Chrome); after
-// that the workbooks are found by name and saved in place.
+// A folder on the computer (the "Excel Files" folder, or Downloads).
+// Connected once per computer (Edge/Chrome) and remembered; after that files
+// are found by name and saved in place.
 
-export class ExcelFolder {
-  constructor(key = 'excel-folder') {
+export class LinkedFolder {
+  /**
+   * @param {string} key      name it is remembered under
+   * @param {object} [picker] options for showDirectoryPicker, e.g. {startIn: 'downloads'}
+   */
+  constructor(key, picker = {}) {
     this.key = key;
+    this.pickerOptions = picker;
     this.dir = null;
   }
 
@@ -59,7 +65,7 @@ export class ExcelFolder {
   }
 
   async pick() {
-    this.dir = await window.showDirectoryPicker({ id: 'bsop-excel', mode: 'readwrite' });
+    this.dir = await window.showDirectoryPicker({ id: 'bsop-' + this.key, mode: 'readwrite', ...this.pickerOptions });
     try { await idbSet(this.key, this.dir); } catch { /* not fatal */ }
   }
 
@@ -78,6 +84,35 @@ export class ExcelFolder {
       if (e.name === 'NotFoundError') throw new Error(`${fileName} was not found in the "${this.name}" folder`);
       throw e;
     }
+  }
+
+  // Names of the files directly in the folder.
+  async fileNames() {
+    const names = [];
+    for await (const [name, h] of this.dir.entries()) if (h.kind === 'file') names.push(name);
+    return names.sort((a, b) => a.localeCompare(b));
+  }
+
+  async exists(fileName) {
+    try { await this.dir.getFileHandle(fileName); return true; } catch { return false; }
+  }
+
+  // Rename a file in the folder. Uses move() where the browser has it,
+  // otherwise copies to the new name and removes the old file.
+  async rename(oldName, newName) {
+    if (await this.exists(newName)) throw new Error(`${newName} already exists`);
+    const h = await this._handle(oldName);
+    if (typeof h.move === 'function') {
+      try { await h.move(newName); return; } catch (e) {
+        if (e.name !== 'NotSupportedError' && e.name !== 'TypeError') throw e;
+      }
+    }
+    const data = await (await h.getFile()).arrayBuffer();
+    const nh = await this.dir.getFileHandle(newName, { create: true });
+    const w = await nh.createWritable();
+    await w.write(data);
+    await w.close();
+    await this.dir.removeEntry(oldName);
   }
 
   async read(fileName) {
