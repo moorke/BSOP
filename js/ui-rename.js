@@ -1,74 +1,81 @@
-// Page wiring for the Renaming tab: adds the location prefix to downloaded
-// order*.pdf / picklist*.pdf files in the Downloads folder.
+// Page wiring for the Renaming tab: the user chooses picklist PDFs and the
+// location prefix is added to each name.
 
 import { LinkedFolder, canSaveInPlace } from './workbook-file.js';
-import { renameFilesInFolder } from './rename.js';
+import { renameChosenFiles } from './rename.js';
 import { makeLogger } from './ui-common.js';
 
 const $ = id => document.getElementById(id);
 const log = makeLogger($('rename-log'));
-const downloads = new LinkedFolder('downloads-folder', { startIn: 'downloads' });
+const folder = new LinkedFolder('downloads-folder', { startIn: 'downloads' });
 const runBtn = $('rename-run');
-const changeBtn = $('rename-folder');
+const folderBtn = $('rename-folder');
 const status = $('rename-status');
 
 function render() {
   if (!canSaveInPlace) {
-    status.textContent = 'Renaming needs Edge or Chrome. (Finished overlay files still get the location prefix.)';
+    status.textContent = 'Renaming needs Chrome or Edge. (Finished overlay files still get the location prefix.)';
     runBtn.disabled = true;
-    changeBtn.hidden = true;
+    folderBtn.hidden = true;
     return;
   }
-  if (downloads.connected) {
-    status.textContent = `Folder: ${downloads.name}`;
-    runBtn.textContent = 'Rename Files';
-    changeBtn.hidden = false;
+  folderBtn.hidden = false;
+  if (folder.connected) {
+    status.innerHTML = 'Files are renamed in the <strong></strong> folder.';
+    status.querySelector('strong').textContent = folder.name;
+    folderBtn.textContent = 'Change folder…';
+    runBtn.disabled = false;
   } else {
-    status.textContent = 'The first time on this computer, choose your Downloads folder.';
-    runBtn.textContent = 'Choose Downloads folder and rename…';
-    changeBtn.hidden = true;
+    status.textContent = 'One-time setup on this computer: choose the folder the picklists are downloaded to (usually Downloads).';
+    folderBtn.textContent = 'Choose folder…';
+    runBtn.disabled = true;
   }
 }
 
-async function pickFolder() {
+folderBtn.addEventListener('click', async () => {
   try {
-    await downloads.pick();
-    return true;
+    await folder.pick();
   } catch (e) {
     if (e.name !== 'AbortError') log(`ERROR: ${e.message}`, 'err');
-    return false;
-  } finally {
-    render();
   }
-}
-
-changeBtn.addEventListener('click', pickFolder);
+  render();
+});
 
 runBtn.addEventListener('click', async () => {
-  if (!downloads.connected && !(await pickFolder())) return;
-  runBtn.disabled = true;
+  let handles;
   try {
-    if (!(await downloads.ensurePermission())) {
+    if (!(await folder.ensurePermission())) {
       log('Permission to rename files in the folder was not given.', 'err');
       return;
     }
+    handles = await window.showOpenFilePicker({
+      multiple: true,
+      startIn: folder.dir,
+      types: [{ description: 'PDF files', accept: { 'application/pdf': ['.pdf'] } }],
+    });
+  } catch (e) {
+    if (e.name !== 'AbortError') log(`ERROR: ${e.message}`, 'err');
+    return;
+  }
+
+  runBtn.disabled = true;
+  try {
     log('');
     log.rule();
-    log(`RENAMING FILES IN ${downloads.name.toUpperCase()}`, 'head');
+    log(`RENAMING ${handles.length} FILE(S)`, 'head');
     log.rule();
-    const r = await renameFilesInFolder(downloads, (m, cls) => log('  ' + m, cls));
-    if (!r.total) log("  No 'order*.pdf' or 'picklist*.pdf' files found.");
+    const r = await renameChosenFiles(folder, handles, (m, cls) => log('  ' + m, cls));
     log(`Renamed: ${r.renamed}   Already prefixed: ${r.skipped}   Errors: ${r.failed}`, r.failed ? 'err' : 'ok');
     log.rule();
   } catch (e) {
     log(`ERROR: ${e.message}`, 'err');
   } finally {
-    runBtn.disabled = false;
+    render();
   }
 });
 
 (async () => {
-  await downloads.restore();
+  await folder.restore();
   render();
   log('Ready.');
 })();

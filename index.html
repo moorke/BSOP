@@ -165,17 +165,21 @@
 
 
     <section id="panel-rename" class="panel" hidden>
-      <p class="lead">Adds the location prefix (for example <code>H_</code>) to the
-        <code>order*.pdf</code> and <code>picklist*.pdf</code> files in the Downloads folder,
-        so they're easy to tell apart. Files that already have a prefix are left alone.</p>
+      <p class="lead">Adds the location prefix (for example <code>H_</code>) to the picklist PDFs you
+        choose, whatever they are called, so they're easy to tell apart. Files that already have
+        a prefix are left alone.</p>
 
       <div class="step">
-        <h2><span class="num">1</span> Rename downloaded files</h2>
+        <h2><span class="num">1</span> Folder</h2>
         <div class="row">
-          <button id="rename-run" class="primary">Rename Files</button>
-          <button id="rename-folder" class="secondary small" hidden>Change folder…</button>
           <span id="rename-status" class="note-inline"></span>
+          <button id="rename-folder" class="secondary small" hidden>Choose folder…</button>
         </div>
+      </div>
+
+      <div class="step">
+        <h2><span class="num">2</span> Rename</h2>
+        <button id="rename-run" class="primary" disabled>Choose Picklists to Rename…</button>
       </div>
 
       <details class="log-box" open>

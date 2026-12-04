@@ -1,53 +1,52 @@
-// Late Orders "Rename Files" step: adds the location prefix (e.g. "H_") to
-// order*.pdf and picklist*.pdf files in the Downloads folder.
-// Ported from LateOrders+/rename_file.py.
+// Renaming: adds the location prefix (e.g. "H_") to the picklist PDFs the
+// user chooses, whatever they are called. Files that already start with a
+// prefix are left alone. Ported from LateOrders+/rename_file.py.
 
 import { openPdf, readAllPages } from './pdf-text.js';
-import { identifyPagePairs, filenamePrefixFor, hasPrefix } from './overlay.js';
+import { identifyPagePairs, extractDropoffLocation, filenamePrefixFor, hasPrefix } from './overlay.js';
 
-export const RENAME_PATTERNS = [/^order.*\.pdf$/i, /^picklist.*\.pdf$/i];
-
-// Location prefix for a PDF, from the pickup location of its first order.
+// Location prefix for a PDF: from the pickup location of its first order,
+// or from the picklist cover page ("Portland OR STH | Hillsboro OR").
 export async function prefixForPdf(bytes) {
   const pdf = await openPdf(bytes);
   let pages;
   try { pages = await readAllPages(pdf); } finally { await pdf.loadingTask.destroy(); }
   const pairs = identifyPagePairs(pages);
-  if (!pairs.length) return { prefix: '', reason: "No Bishop's Order pages found" };
-  const location = pairs[0].pickupLocation;
-  if (!location) return { prefix: '', reason: 'No pickup location found' };
+  const location = pairs[0]?.pickupLocation || extractDropoffLocation(pages);
+  if (!location) return { prefix: '', reason: 'No pickup location found – is this a picklist?' };
   const prefix = filenamePrefixFor(location);
   return prefix ? { prefix, location } : { prefix: '', reason: `No prefix set for "${location}"` };
 }
 
 /**
- * Rename matching files in a connected folder.
- * @param {import('./workbook-file.js').LinkedFolder} folder
- * @returns {{total, renamed, skipped, failed, details: {file, status, message, newName?}[]}}
+ * Rename the chosen files.
+ * @param {import('./workbook-file.js').LinkedFolder} folder  connected folder the files are in
+ * @param {FileSystemFileHandle[]} handles                    files chosen by the user
  */
-export async function renameFilesInFolder(folder, log = () => {}) {
-  const names = (await folder.fileNames()).filter(n => RENAME_PATTERNS.some(re => re.test(n)));
-  const result = { total: names.length, renamed: 0, skipped: 0, failed: 0, details: [] };
+export async function renameChosenFiles(folder, handles, log = () => {}) {
+  const result = { total: handles.length, renamed: 0, skipped: 0, failed: 0 };
 
-  for (const name of names) {
-    const stem = name.replace(/\.pdf$/i, '');
-    if (hasPrefix(stem)) {
+  for (const h of handles) {
+    const name = h.name;
+    if (hasPrefix(name.replace(/\.pdf$/i, ''))) {
       result.skipped++;
-      result.details.push({ file: name, status: 'skipped', message: 'Already has prefix' });
       log(`⊘ ${name}  (already has a prefix)`);
       continue;
     }
     try {
-      const { prefix, reason } = await prefixForPdf(await folder.read(name));
-      if (!prefix) throw new Error(`Could not determine prefix: ${reason}`);
+      // The file must be directly in the connected folder so it can be renamed there.
+      const path = await folder.dir.resolve(h);
+      if (!path || path.length !== 1) {
+        throw new Error(`Not in the "${folder.name}" folder – choose files from that folder, or change the folder`);
+      }
+      const { prefix, reason } = await prefixForPdf(new Uint8Array(await (await h.getFile()).arrayBuffer()));
+      if (!prefix) throw new Error(reason);
       const newName = prefix + name;
       await folder.rename(name, newName);
       result.renamed++;
-      result.details.push({ file: name, status: 'success', newName });
       log(`✓ ${name}  →  ${newName}`, 'ok');
     } catch (e) {
       result.failed++;
-      result.details.push({ file: name, status: 'failed', message: e.message });
       log(`✗ ${name}  ${e.message}`, 'err');
     }
   }

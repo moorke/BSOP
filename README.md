@@ -62,10 +62,11 @@ it, and the page remembers it. Without a folder they are downloaded.
 
 ### Renaming
 
-**Rename Files** adds the location prefix (for example `H_`) to `order*.pdf` and
-`picklist*.pdf` files in the Downloads folder, the same as the old Late Orders program.
-The first time on each computer, choose the Downloads folder; it is remembered.
-Needs Edge or Chrome.
+Click **Choose Picklists to Rename…** and pick one or more picklist PDFs, whatever they
+are called: the location prefix (for example `H_`) is added to each name. Files that
+already start with a prefix are left alone. The first time on each computer, choose
+the folder the picklists are downloaded to (usually Downloads); it is remembered, and
+files are chosen from that folder. Needs Chrome or Edge.
 
 ### The Excel Files folder (one-time setup per computer)
 
