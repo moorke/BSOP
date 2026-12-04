@@ -62,13 +62,17 @@ it, and the page remembers it. Without a folder they are downloaded.
 
 ### Renaming
 
-1. Click **Choose Picklists…** and pick one or more picklist PDFs, whatever they are
-   called (the chooser opens in Downloads). Nothing is renamed yet.
-2. Click **Rename Files**: the location prefix (for example `H_`) is added to each name.
-   Files that already start with a prefix are left alone. Chrome asks for permission to
-   change the files.
+Chrome does not allow a web page to rename files inside the Downloads folder itself,
+so the picklists are kept in their own folder (for example `C:\BSOP+\Picklists`; Chrome's
+download location can be set to it under Settings → Downloads).
 
-Needs Chrome or Edge (version 111 or later).
+1. **Picklists folder** – choose it once on each computer; it is remembered.
+2. Click **Choose Picklists…** and pick one or more PDFs from that folder, whatever they
+   are called. Nothing is renamed yet.
+3. Click **Rename Files**: the location prefix (for example `H_`) is added to each name.
+   Files that already start with a prefix are left alone.
+
+Needs Chrome or Edge.
 
 ### The Excel Files folder (one-time setup per computer)
 

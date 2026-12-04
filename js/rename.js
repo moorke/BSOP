@@ -2,8 +2,9 @@
 // user chooses, whatever they are called. Files that already start with a
 // prefix are left alone. Ported from LateOrders+/rename_file.py.
 //
-// Each chosen file is renamed in place with FileSystemFileHandle.move()
-// (Chrome/Edge 111+), so no folder has to be connected.
+// Chrome only lets a page rename files inside a folder it has been given
+// access to, and never inside the Downloads folder itself – so the picklists
+// are kept in their own folder (e.g. C:\BSOP+\Picklists), connected once.
 
 import { openPdf, readAllPages } from './pdf-text.js';
 import { identifyPagePairs, extractDropoffLocation, filenamePrefixFor, hasPrefix } from './overlay.js';
@@ -24,26 +25,12 @@ export async function prefixForPdf(bytes) {
 export const alreadyPrefixed = name => hasPrefix(name.replace(/\.pdf$/i, ''));
 
 /**
- * Rename the chosen files.
+ * Rename the chosen files in the connected picklists folder.
+ * @param {import('./workbook-file.js').LinkedFolder} folder
  * @param {FileSystemFileHandle[]} handles  files chosen by the user
- * @returns {{renamed, skipped, failed, results: {handle, oldName, newName?, status, message?}[]}}
  */
-export async function renameChosenFiles(handles, log = () => {}) {
+export async function renameChosenFiles(folder, handles, log = () => {}) {
   const out = { renamed: 0, skipped: 0, failed: 0, results: [] };
-
-  // Ask Chrome for permission to change the files first (while this still
-  // counts as part of the click).
-  const allowed = new Map();
-  for (const h of handles) {
-    if (alreadyPrefixed(h.name)) continue;
-    try {
-      const opts = { mode: 'readwrite' };
-      allowed.set(h, (await h.queryPermission(opts)) === 'granted' || (await h.requestPermission(opts)) === 'granted');
-    } catch {
-      allowed.set(h, false);
-    }
-  }
-
   for (const h of handles) {
     const oldName = h.name;
     if (alreadyPrefixed(oldName)) {
@@ -53,12 +40,14 @@ export async function renameChosenFiles(handles, log = () => {}) {
       continue;
     }
     try {
-      if (!allowed.get(h)) throw new Error('Permission to rename this file was not given – click Rename Files again and choose Allow');
-      if (typeof h.move !== 'function') throw new Error('This browser cannot rename files – use Chrome or Edge');
+      const path = await folder.dir.resolve(h);
+      if (!path || path.length !== 1) {
+        throw new Error(`Not in the "${folder.name}" folder – choose picklists from that folder`);
+      }
       const { prefix, reason } = await prefixForPdf(new Uint8Array(await (await h.getFile()).arrayBuffer()));
       if (!prefix) throw new Error(reason);
       const newName = prefix + oldName;
-      await h.move(newName);
+      await folder.rename(oldName, newName);
       out.renamed++;
       out.results.push({ handle: h, oldName, newName, status: 'renamed' });
       log(`✓ ${oldName}  →  ${newName}`, 'ok');

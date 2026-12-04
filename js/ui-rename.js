@@ -1,17 +1,44 @@
-// Page wiring for the Renaming tab: choose picklist PDFs (any names), then
-// click Rename Files to add the location prefix to each.
+// Page wiring for the Renaming tab:
+//   1. picklists folder (connected once per computer, not Downloads itself)
+//   2. Choose Picklists… – pick files from that folder (any names); only listed
+//   3. Rename Files – adds the location prefix to each
 
+import { LinkedFolder, canSaveInPlace } from './workbook-file.js';
 import { renameChosenFiles, alreadyPrefixed } from './rename.js';
 import { makeLogger } from './ui-common.js';
 
 const $ = id => document.getElementById(id);
 const log = makeLogger($('rename-log'));
+const folder = new LinkedFolder('picklists-folder');
+const folderBtn = $('rename-folder');
+const folderText = $('rename-status');
 const chooseBtn = $('rename-choose');
 const runBtn = $('rename-run');
 const list = $('rename-file-list');
-const note = $('rename-note');
 
 let chosen = [];    // FileSystemFileHandle[]
+
+function render() {
+  if (!canSaveInPlace) {
+    folderText.textContent = 'Renaming needs Chrome or Edge. (Finished overlay files still get the location prefix.)';
+    folderBtn.hidden = true;
+    chooseBtn.disabled = true;
+    runBtn.disabled = true;
+    return;
+  }
+  folderBtn.hidden = false;
+  if (folder.connected) {
+    folderText.innerHTML = 'Picklists folder: <strong></strong>';
+    folderText.querySelector('strong').textContent = folder.name;
+    folderBtn.textContent = 'Change folder…';
+  } else {
+    folderText.textContent = 'One-time setup on this computer: choose the folder the picklists are saved in. '
+      + '(Chrome does not allow renaming inside Downloads itself – use a folder such as C:\\BSOP+\\Picklists.)';
+    folderBtn.textContent = 'Choose folder…';
+  }
+  chooseBtn.disabled = !folder.connected;
+  showList();
+}
 
 function showList() {
   list.innerHTML = '';
@@ -25,19 +52,24 @@ function showList() {
     li.append(name, info);
     list.appendChild(li);
   }
-  runBtn.disabled = !chosen.length;
+  runBtn.disabled = !(chosen.length && folder.connected);
 }
 
-if (!('showOpenFilePicker' in window)) {
-  note.textContent = 'Renaming needs Chrome or Edge. (Finished overlay files still get the location prefix.)';
-  chooseBtn.disabled = true;
-}
+folderBtn.addEventListener('click', async () => {
+  try {
+    await folder.pick();
+    chosen = [];
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    log(`ERROR: ${e.message}`, 'err');
+  }
+  render();
+});
 
 chooseBtn.addEventListener('click', async () => {
   try {
     chosen = await window.showOpenFilePicker({
-      id: 'bsop-rename',
-      startIn: 'downloads',
+      startIn: folder.dir,
       multiple: true,
       types: [{ description: 'PDF files', accept: { 'application/pdf': ['.pdf'] } }],
     });
@@ -55,21 +87,28 @@ runBtn.addEventListener('click', async () => {
   runBtn.disabled = true;
   chooseBtn.disabled = true;
   try {
+    if (!(await folder.ensurePermission())) {
+      log('Permission to rename files in the folder was not given.', 'err');
+      return;
+    }
     log('');
     log.rule();
     log(`RENAMING ${chosen.length} FILE(S)`, 'head');
     log.rule();
-    const r = await renameChosenFiles(chosen, (m, cls) => log('  ' + m, cls));
+    const r = await renameChosenFiles(folder, chosen, (m, cls) => log('  ' + m, cls));
     log(`Renamed: ${r.renamed}   Already prefixed: ${r.skipped}   Errors: ${r.failed}`, r.failed ? 'err' : 'ok');
     log.rule();
-    // Keep only the files that still need renaming, so "Rename Files" can be clicked again.
+    // Keep only the files that still need renaming, so Rename Files can be clicked again.
     chosen = r.results.filter(x => x.status === 'failed').map(x => x.handle);
   } catch (e) {
     log(`ERROR: ${e.message}`, 'err');
   } finally {
-    chooseBtn.disabled = false;
-    showList();
+    render();
   }
 });
 
-log('Ready. Click Choose Picklists… to pick the files to rename.');
+(async () => {
+  await folder.restore();
+  render();
+  log('Ready.');
+})();

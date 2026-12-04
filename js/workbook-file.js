@@ -104,7 +104,8 @@ export class LinkedFolder {
     const h = await this._handle(oldName);
     if (typeof h.move === 'function') {
       try { await h.move(newName); return; } catch (e) {
-        if (e.name !== 'NotSupportedError' && e.name !== 'TypeError') throw e;
+        // Fall back to copy-and-delete where the browser won't move the file.
+        if (!['NotSupportedError', 'TypeError', 'NotAllowedError', 'SecurityError'].includes(e.name)) throw e;
       }
     }
     const data = await (await h.getFile()).arrayBuffer();
