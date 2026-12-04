@@ -10,7 +10,7 @@ the storehouse computers.
 | Module | Status |
 |---|---|
 | Bulk Totals | ✅ Ready |
-| Orders | Planned |
+| Orders | ✅ Ready |
 | Overlays | ✅ Ready |
 | Late Orders | ✅ Ready |
 | Renaming | ✅ Ready |
@@ -21,6 +21,17 @@ the storehouse computers.
 2. Click **Enter Bulk Totals**. Each picklist's Bulk Delivery Order quantities and
    city order count go into `Totals_New.xlsx`, in its drop-off location's column on the
    `Enter Week 1-3` or `Enter Week 2-4` sheet. That column is cleared first.
+
+### Orders
+
+1. Choose one or more picklist PDFs.
+2. Click **Enter Orders**. Each recipient's order goes on one row (from row 4) of the
+   drop-off location's sheet in `Truck_Wk_1-3.xlsx` or `Truck_Wk_2-4.xlsx`: name, ward
+   and the quantity ordered for each item column. The sheet's Name-to-Turkey columns
+   (rows 4–43) are cleared first; the bin-number column is left alone.
+
+Item names are matched to the column headings with `ORDERS_PRODUCT_NAME_MAPPING`
+in `js/config.js` (English and Spanish). Both workbooks are in the Excel Files folder.
 
 ### Overlays
 
@@ -78,7 +89,8 @@ js/app.js             tabs
 js/ui-*.js            page wiring for each tab
 js/overlay.js         overlay logic (port of overlay_*.py)
 js/bulk.js            bulk totals logic (port of pdf_extractor.py / excel_writer.py)
-js/rename.js          Late Orders file renaming (port of rename_file.py)
+js/orders.js          orders logic (port of bishops_extractor.py / bishops_excel_writer.py)
+js/rename.js          file renaming (port of rename_file.py)
 js/pdf-text.js        PDF text extraction (pdfplumber-style words and lines)
 js/xlsx-patch.js      edits individual cells inside an .xlsx without touching the rest
 js/workbook-file.js   opening / saving workbooks in the Excel Files folder

@@ -84,6 +84,18 @@ class Sheet {
     return c;
   }
 
+  // {column number: value} for the cells that exist in a row.
+  rowValues(row) {
+    const out = new Map();
+    const rowEl = this.rows.get(row);
+    if (!rowEl) return out;
+    for (const c of children(rowEl, 'c')) {
+      const col = splitRef(c.getAttribute('r')).col;
+      out.set(col, this.getValue(row, col));
+    }
+    return out;
+  }
+
   hasFormula(row, col) {
     const c = this._cell(row, col, false);
     return !!(c && child(c, 'f'));

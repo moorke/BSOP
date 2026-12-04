@@ -12,7 +12,7 @@
       <h1>Bishops Storehouse Orders Processor</h1>
       <nav class="tabs" role="tablist">
         <button class="tab" role="tab" data-panel="bulk">Bulk Totals</button>
-        <button class="tab" role="tab" data-panel="orders" disabled title="Coming soon">Orders</button>
+        <button class="tab" role="tab" data-panel="orders">Orders</button>
         <button class="tab" role="tab" data-panel="overlay">Overlays</button>
         <button class="tab" role="tab" data-panel="late">Late Orders</button>
         <button class="tab" role="tab" data-panel="rename">Renaming</button>
@@ -53,6 +53,36 @@
       <details class="log-box" open>
         <summary>Processing status</summary>
         <pre id="bulk-log" aria-live="polite"></pre>
+      </details>
+    </section>
+
+    <section id="panel-orders" class="panel" hidden>
+      <p class="lead">Reads each recipient's order from the picklists and fills in one row per
+        recipient on the drop-off location's sheet in the Truck workbook (Truck_Wk_1-3.xlsx or Truck_Wk_2-4.xlsx).</p>
+
+      <div class="step">
+        <h2><span class="num">1</span> Choose picklist PDFs</h2>
+        <label id="orders-drop" class="drop">
+          <input id="orders-files" type="file" accept="application/pdf,.pdf" multiple>
+          <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
+        </label>
+        <ul id="orders-file-list" class="file-list"></ul>
+      </div>
+
+      <div id="orders-wb-step" class="step">
+        <h2><span class="num">2</span> Choose the Truck workbook(s)</h2>
+        <input id="orders-wb-input" type="file" accept=".xlsx" multiple>
+      </div>
+
+      <div class="step">
+        <h2><span id="orders-run-num" class="num">2</span> Process</h2>
+        <button id="orders-run" class="primary" disabled>Enter Orders</button>
+        <div id="orders-downloads" class="row downloads" hidden></div>
+      </div>
+
+      <details class="log-box" open>
+        <summary>Processing status</summary>
+        <pre id="orders-log" aria-live="polite"></pre>
       </details>
     </section>
 

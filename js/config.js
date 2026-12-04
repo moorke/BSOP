@@ -144,3 +144,138 @@ export const BULK_SKIP_CATEGORIES = [
   'Fresh Fruits', 'Fresh Vegetables', 'Dairy and Eggs', 'Meats (ordered by lb)',
   'Meats (ordered by pkg)', 'Breads', 'Seasonal Items',
 ];
+
+
+// =============================================================================
+// ORDERS (Truck_Wk_1-3.xlsx / Truck_Wk_2-4.xlsx)
+// =============================================================================
+
+// Workbook (key of EXCEL_FILES) for each drop-off location. Each location has
+// its own sheet in that workbook, named like the location without spaces
+// ("West Salem" -> "WestSalem").
+export const ORDERS_WORKBOOK_FOR_LOCATION = {
+  'McMinnville': 'week13',
+  'Keizer': 'week13',
+  'Sherwood': 'week13',
+  'West Salem': 'week13',
+  'Salem': 'week13',
+  'Ridgefield': 'week24',
+  'Woodland': 'week24',
+  'Longview': 'week24',
+  'Hillsboro': 'week24',
+  'Cedar Mill': 'week24',
+};
+
+export const ORDERS_HEADER_ROW = 2;          // column headings (Name, Ward, Apples, ...)
+export const ORDERS_FIRST_ROW = 4;           // first recipient row
+export const ORDERS_LAST_ROW = 43;           // rows 4-43 are cleared before writing
+// Columns cleared: from "Name" to the last heading before the second "#" column.
+
+// Order-sheet item name -> column heading in the Truck sheets (case-sensitive).
+// Names not listed are matched to a heading as they are; items with no
+// matching column are skipped.
+export const ORDERS_PRODUCT_NAME_MAPPING = {
+  // English
+  'Bell peppers': 'Peppers',
+  'Turkey (whole)': 'Turkey',
+  'Cheddar cheese': 'Cheddar',
+  'Cottage cheese': 'Cottage',
+  'Sour cream': 'Sour',
+  'Vanilla yogurt': 'Yogurt',
+  'Beef franks': 'Franks',
+  'Ground beef': 'Ground',
+  'Pork sausage': 'Sausage',
+  'Stewing beef': 'Stewing',
+  'Chicken breasts': 'Chicken',
+  'Ham (sliced)': 'Ham',
+  '2% milk': 'Milk',
+  'Beef roast 3.': 'Beef roast',
+  // New order format (Dec 2026)
+  'Milk, 2%': 'Milk',
+  'Tortillas (flour)': 'Tortillas',
+  'Tortillas (corn)': 'Tortillas (corn)',
+  'Cranberry sauce (jellied)': 'Cranberry',
+  'Stuffing mix': 'Stuffing',
+  'Pumpkin (canned)': 'Pumpkin',
+  // Fresh fruit (text-extracted versions)
+  'Apples bag, abt': 'Apples',
+  'Bananas bag, abt': 'Bananas',
+  'Grapes bag, abt': 'Grapes',
+  'Oranges bag, abt': 'Oranges',
+  // Spanish – fresh fruit
+  'Manzanas': 'Apples', 'Manzanas bag, abt': 'Apples',
+  'Bananas': 'Bananas', 'Bananas bag, abt': 'Bananas',
+  'Uvas': 'Grapes', 'Uvas bag, abt': 'Grapes',
+  'Naranjas': 'Oranges', 'Naranjas bag, abt': 'Oranges',
+  // Spanish – fresh vegetables
+  'Pepinos': 'Cucumbers',
+  'Lechuga': 'Lettuce',
+  'Pimientos': 'Peppers', 'Pimientos bag, abt': 'Peppers',
+  'Brócoli': 'Broccoli', 'Brócoli bag, abt': 'Broccoli',
+  'Zanahorias': 'Carrots', 'Zanahorias bag, abt': 'Carrots',
+  'Cebollas': 'Onions', 'Cebollas bag, abt': 'Onions',
+  'Papas': 'Potatoes', 'Papas bag, abt': 'Potatoes',
+  'Tomates': 'Tomatoes', 'Tomates bag, abt': 'Tomatoes',
+  // Spanish – dairy and eggs
+  'Mantequilla': 'Butter',
+  'Queso cheddar': 'Cheddar',
+  'Requesón': 'Cottage',
+  'Huevos': 'Eggs',
+  'Leche': 'Milk',
+  'Crema agria': 'Sour',
+  'Yogur de vainilla': 'Yogurt',
+  // Spanish – meats
+  'Salchichas de ternera': 'Franks',
+  'Carne de res molida': 'Ground',
+  'Salchicha embutida': 'Sausage',
+  'Carne de res para estofado': 'Stewing',
+  'Carne de res para hornear': 'Beef roast',
+  'Pechugas de pollo': 'Chicken',
+  'Jamón (en lonchas)': 'Ham',
+  'Carne de cerdo para hornear': 'Pork Roast',
+  // Spanish – breads
+  'Pan (trigo)': 'Bread (wheat)',
+  'Pan (blanco)': 'Bread (white)',
+  'Pan para hamburguesas': 'Hamburger buns',
+  'Pan para salchichas': 'Hot dog buns',
+  'Tortillas': 'Tortillas',
+  // Spanish – seasonal items
+  'Salsa de arándanos (gelati': 'Cranberry',
+  'Salsa de arándanos': 'Cranberry',
+  'Palitos de naranja (chocola': 'Orange',
+  'Palitos de naranja': 'Orange',
+  'Preparado seco para relleno': 'Stuffing',
+  'Pavo (entero)': 'Turkey',
+  'Calabaza (enlatada)': 'Pumpkin',
+};
+
+// Section headings on the order sheet whose items are copied (English and Spanish).
+export const ORDERS_TARGET_CATEGORIES = [
+  'FRESH FRUITS', 'FRESH VEGETABLES', 'DAIRY AND EGGS', 'MEATS (ORDERED BY LB)',
+  'MEATS (ORDERED BY PKG)', 'SEASONAL ITEMS', 'BREADS',
+  'FRUTAS FRESCAS', 'VERDURAS FRESCAS', 'LECHE Y HUEVOS', 'CARNES (ORDENADO POR ...',
+  'CARNES (ORDENADO POR LB)', 'CARNES (ORDENADO POR PKG)', 'ARTÍCULOS DE TEMPORADA', 'PANES',
+];
+
+// Column-heading words of the "Qty Ordered" / "Qty Filled" columns.
+export const ORDERS_QTY_ORDERED_HEADERS = ['Ordered', 'Pedido', 'Pedida', 'Pedidos'];
+export const ORDERS_QTY_FILLED_HEADERS = ['Filled', 'Surtido', 'Surtida', 'Entregado'];
+
+// Text that ends the item grid on a page (sign-off block / footer).
+export const ORDERS_GRID_END_MARKERS = ['FOR INFORMATION ONLY', 'PARA INFORMACI', 'Printed on', 'Impreso el'];
+
+// Words that make up the size/unit after an item name ("14.4 oz", "pkg of 32").
+export const ORDERS_SIZE_UNIT_WORDS = [
+  'oz', 'oz.', 'fl', 'lb', 'lbs', 'servings', 'packs', 'ea', 'pkg', 'of',
+  'roll', 'head', 'loaf', 'doz', 'gal', 'bag,', 'abt',
+  'paquete', 'paq', 'paq.', 'de', 'cabeza', 'hogaza', 'rollo', 'bolsa,', 'aprox',
+  'c/u', 'docena', 'porciones', 'paquetes',
+];
+
+// Unit text removed from the end of item names.
+export const ORDERS_ITEM_CLEANING_PATTERNS = [
+  /\s+bag,\s+abt\s+[\d.]+\s+lb$/i, /\s+pkg\s+of\s+\d+$/i, /\s+[\d.]+\s+lb$/i, /\s+\d+\s+oz$/i,
+  /\s+doz$/i, /\s+gal$/i, /\s+ea$/i, /\s+head$/i, /\d+\s+lb\s+pkg$/i, /[\d.]+\s+lb\s+pkg$/i,
+  /\s+paquete\s+de\s+\d+$/i, /\s+paquete\s+de\.\.\.$/i, /\s+[\d.]+\s+lb\s+paq.*$/i,
+  /\s+cabeza$/i, /\s+hogaza$/i, /\s+rollo$/i,
+];

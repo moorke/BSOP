@@ -5,6 +5,7 @@ import './ui-overlay.js';
 import './ui-late.js';
 import './ui-rename.js';
 import './ui-bulk.js';
+import './ui-orders.js';
 
 // Tabs that work with the Excel workbooks show the folder bar.
 const NEEDS_EXCEL = new Set(['bulk', 'orders']);
