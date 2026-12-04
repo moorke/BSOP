@@ -71,9 +71,15 @@ button.primary:hover:not(:disabled) { background: var(--accent-dark); }
 button.primary:disabled { background: #b9c4ca; border-color: #b9c4ca; cursor: default; }
 button.secondary { background: #fff; color: var(--accent-dark); border: 1px solid var(--accent); }
 
-.wb-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.wb-name { color: var(--muted); }
-.wb-name.chosen { color: var(--ink); font-weight: 600; }
+.folder-bar {
+  margin: 18px 0 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
+  display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: var(--card); font-size: 14px;
+}
+.folder-bar.ok { border-color: #b8d8bf; background: #f1f8f2; }
+.folder-bar.warn { border-color: #ecd3a6; background: #fdf7ec; }
+button.small { padding: 5px 12px; font-size: 13px; }
+
 .note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 .note:empty { display: none; }
 #bulk-download { margin-left: 8px; }

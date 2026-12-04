@@ -2,19 +2,21 @@
 
 import { readPicklistBulk, writeBulkToWorkbook } from './bulk.js';
 import { Workbook } from './xlsx-patch.js';
-import { WorkbookFile, canSaveInPlace, downloadBytes } from './workbook-file.js';
+import { downloadBytes } from './workbook-file.js';
+import { excelFolder, canSaveInPlace, onFolderChange, folderReady } from './ui-folder.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
+import { EXCEL_FILES } from './config.js';
 
 const $ = id => document.getElementById(id);
 const runBtn = $('bulk-run');
-const wbName = $('bulk-wb-name');
-const wbNote = $('bulk-wb-note');
-const wbInput = $('bulk-wb-input');
 const downloadBtn = $('bulk-download');
+const fallbackStep = $('bulk-wb-step');      // only for browsers that can't use the folder
+const wbInput = $('bulk-wb-input');
 const log = makeLogger($('bulk-log'));
+const TOTALS = EXCEL_FILES.totals;
 
-const totals = new WorkbookFile('totals');
-let lastSaved = null;    // {bytes, name} of the most recent result
+let fallbackFile = null;
+let lastSaved = null;
 
 const picker = setupPdfPicker({
   drop: $('bulk-drop'), input: $('bulk-files'), list: $('bulk-file-list'), log,
@@ -22,32 +24,18 @@ const picker = setupPdfPicker({
 });
 
 function updateRunState() {
-  runBtn.disabled = !(picker.files.length && totals.chosen);
+  const haveWorkbook = canSaveInPlace ? excelFolder.connected : !!fallbackFile;
+  runBtn.disabled = !(picker.files.length && haveWorkbook);
 }
 
-function showWorkbook() {
-  wbName.textContent = totals.name || 'No workbook chosen';
-  wbName.classList.toggle('chosen', totals.chosen);
-  wbNote.textContent = totals.savesInPlace
-    ? 'Changes are saved straight into this file. Close it in Excel before processing.'
-    : canSaveInPlace
-      ? ''
-      : 'This browser can’t save into the file directly – an updated copy will be downloaded. Use Edge or Chrome to save in place.';
-  updateRunState();
-}
-
-$('bulk-wb-btn').addEventListener('click', async () => {
-  if (canSaveInPlace) {
-    try { await totals.pick(); } catch (e) { if (e.name !== 'AbortError') log(`ERROR: ${e.message}`, 'err'); return; }
-    log(`Workbook: ${totals.name}`);
-    showWorkbook();
-  } else {
-    wbInput.click();
-  }
-});
+fallbackStep.hidden = canSaveInPlace;
+$('bulk-run-num').textContent = canSaveInPlace ? '2' : '3';
 wbInput.addEventListener('change', () => {
-  if (wbInput.files[0]) { totals.useFile(wbInput.files[0]); log(`Workbook: ${totals.name}`); showWorkbook(); }
+  fallbackFile = wbInput.files[0] || null;
+  if (fallbackFile) log(`Workbook: ${fallbackFile.name}`);
+  updateRunState();
 });
+onFolderChange(updateRunState);
 
 downloadBtn.addEventListener('click', () => {
   if (lastSaved) downloadBytes(lastSaved.bytes, lastSaved.name);
@@ -56,32 +44,37 @@ downloadBtn.addEventListener('click', () => {
 runBtn.addEventListener('click', async () => {
   runBtn.disabled = true;
   downloadBtn.hidden = true;
+  const inPlace = canSaveInPlace;
 
-  // Ask for permission to edit the workbook first, while this still counts as a click.
-  try {
-    if (!(await totals.ensurePermission())) {
-      log('Permission to edit the workbook was not given.', 'err');
+  // Ask for permission to edit the folder first, while this still counts as a click.
+  if (inPlace) {
+    try {
+      if (!(await excelFolder.ensurePermission())) {
+        log('Permission to edit the Excel Files folder was not given.', 'err');
+        updateRunState();
+        return;
+      }
+    } catch (e) {
+      log(`ERROR: ${e.message}`, 'err');
       updateRunState();
       return;
     }
-  } catch (e) {
-    log(`ERROR: ${e.message}`, 'err');
-    updateRunState();
-    return;
   }
 
   const files = picker.files;
+  const wbName = inPlace ? TOTALS : fallbackFile.name;
   log('');
   log.rule();
-  log(`Bulk totals for ${files.length} file(s) into ${totals.name}`, 'head');
+  log(`Bulk totals for ${files.length} file(s) into ${wbName}`, 'head');
   log(`Started: ${new Date().toLocaleString()}`);
   log.rule();
 
   let wb;
   try {
-    wb = Workbook.open(await totals.read());
+    const bytes = inPlace ? await excelFolder.read(TOTALS) : new Uint8Array(await fallbackFile.arrayBuffer());
+    wb = Workbook.open(bytes);
   } catch (e) {
-    log(`ERROR opening ${totals.name}: ${e.message}`, 'err');
+    log(`ERROR opening ${wbName}: ${e.message}`, 'err');
     updateRunState();
     return;
   }
@@ -112,20 +105,20 @@ runBtn.addEventListener('click', async () => {
 
   if (ok) {
     const bytes = wb.save();
-    lastSaved = { bytes, name: totals.name };
+    lastSaved = { bytes, name: wbName };
     log('');
-    if (totals.savesInPlace) {
+    if (inPlace) {
       try {
-        await totals.write(bytes);
-        log(`[OK] Saved ${totals.name}`, 'ok');
+        await excelFolder.write(TOTALS, bytes);
+        log(`[OK] Saved ${TOTALS}`, 'ok');
       } catch (e) {
         log(`ERROR: ${e.message}`, 'err');
         log('You can also download the updated workbook with the button above.', 'warn');
+        downloadBtn.hidden = false;
       }
-      downloadBtn.hidden = false;
     } else {
-      downloadBytes(bytes, totals.name);
-      log(`[OK] Downloaded the updated ${totals.name} – replace your copy with it.`, 'ok');
+      downloadBytes(bytes, wbName);
+      log(`[OK] Downloaded the updated ${wbName} – replace your copy with it.`, 'ok');
       downloadBtn.hidden = false;
     }
   }
@@ -137,8 +130,9 @@ runBtn.addEventListener('click', async () => {
   updateRunState();
 });
 
-(async () => {
-  if (await totals.restore()) log(`Using the workbook from last time: ${totals.name}`);
-  showWorkbook();
-  log('Ready. Choose picklist PDF file(s) and the Totals workbook.');
-})();
+folderReady.then(() => {
+  updateRunState();
+  log(canSaveInPlace
+    ? `Ready. Choose picklist PDF file(s); quantities go into ${TOTALS}.`
+    : 'Ready. Choose picklist PDF file(s) and the Totals workbook.');
+});

@@ -19,6 +19,11 @@
   </header>
 
   <main class="wrap">
+    <div id="folder-bar" class="folder-bar" hidden>
+      <span id="folder-text"></span>
+      <button id="folder-btn" class="secondary small" hidden></button>
+    </div>
+
     <section id="panel-overlay" class="panel">
       <p class="lead">Adds the form overlays and bin numbers to Bishop's Order picklists.
         Your files stay on this computer – nothing is uploaded.</p>
@@ -68,7 +73,7 @@
 
     <section id="panel-bulk" class="panel" hidden>
       <p class="lead">Reads the Bulk Delivery Order quantities from each picklist and enters them
-        in the Totals workbook, in the drop-off location's column.</p>
+        in Totals_New.xlsx, in the drop-off location's column.</p>
 
       <div class="step">
         <h2><span class="num">1</span> Choose picklist PDFs</h2>
@@ -79,18 +84,13 @@
         <ul id="bulk-file-list" class="file-list"></ul>
       </div>
 
-      <div class="step">
-        <h2><span class="num">2</span> Totals workbook</h2>
-        <div class="wb-row">
-          <button id="bulk-wb-btn" class="secondary">Choose Totals_New.xlsx…</button>
-          <span id="bulk-wb-name" class="wb-name">No workbook chosen</span>
-          <input id="bulk-wb-input" type="file" accept=".xlsx" hidden>
-        </div>
-        <p id="bulk-wb-note" class="note"></p>
+      <div id="bulk-wb-step" class="step">
+        <h2><span class="num">2</span> Choose Totals_New.xlsx</h2>
+        <input id="bulk-wb-input" type="file" accept=".xlsx">
       </div>
 
       <div class="step">
-        <h2><span class="num">3</span> Process</h2>
+        <h2><span id="bulk-run-num" class="num">2</span> Process</h2>
         <button id="bulk-run" class="primary" disabled>Enter Bulk Totals</button>
         <button id="bulk-download" class="secondary" hidden>Download updated workbook</button>
       </div>

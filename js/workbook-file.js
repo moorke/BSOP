@@ -1,17 +1,12 @@
 // Choosing and saving an Excel workbook from the browser.
 //
-// Edge and Chrome: the File System Access API lets the page save straight
-// back to the file the user picked, and remember it for next time (the
-// browser asks once per visit for permission to edit it).
-// Other browsers: the user picks the file each time and an updated copy is
-// downloaded instead.
+// Edge and Chrome: the File System Access API lets the page open and save
+// workbooks in the "Excel Files" folder, which is connected once per computer
+// and remembered (the browser may ask once per visit for permission to edit).
+// Other browsers can't do this: the user picks the workbook each time and an
+// updated copy is downloaded instead.
 
-export const canSaveInPlace = typeof window !== 'undefined' && 'showOpenFilePicker' in window;
-
-const XLSX_TYPES = [{
-  description: 'Excel workbook',
-  accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] },
-}];
+export const canSaveInPlace = typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 
 // --- tiny IndexedDB store for remembered file handles -----------------------
 
@@ -42,71 +37,67 @@ async function idbSet(key, value) {
 }
 
 // ---------------------------------------------------------------------------
+// The "Excel Files" folder. Connected once per computer (Edge/Chrome); after
+// that the workbooks are found by name and saved in place.
 
-export class WorkbookFile {
-  /** @param {string} key  name used to remember this workbook, e.g. 'totals' */
-  constructor(key) {
+export class ExcelFolder {
+  constructor(key = 'excel-folder') {
     this.key = key;
-    this.handle = null;   // FileSystemFileHandle (Edge/Chrome)
-    this.file = null;     // File (other browsers)
+    this.dir = null;
   }
 
-  get name() { return this.handle?.name || this.file?.name || null; }
-  get chosen() { return !!(this.handle || this.file); }
-  get savesInPlace() { return !!this.handle; }
+  get connected() { return !!this.dir; }
+  get name() { return this.dir?.name || null; }
 
-  // Load a remembered file (Edge/Chrome). Returns true if one was found.
   async restore() {
     if (!canSaveInPlace) return false;
     try {
       const h = await idbGet(this.key);
-      if (h) { this.handle = h; return true; }
-    } catch { /* storage unavailable - just ask again */ }
+      if (h) { this.dir = h; return true; }
+    } catch { /* storage unavailable */ }
     return false;
   }
 
-  // Show the browser's file picker (Edge/Chrome).
   async pick() {
-    const [h] = await window.showOpenFilePicker({ types: XLSX_TYPES, multiple: false });
-    this.handle = h;
-    this.file = null;
-    try { await idbSet(this.key, h); } catch { /* not fatal */ }
+    this.dir = await window.showDirectoryPicker({ id: 'bsop-excel', mode: 'readwrite' });
+    try { await idbSet(this.key, this.dir); } catch { /* not fatal */ }
   }
 
-  // For browsers without the picker: a File from an <input type=file>.
-  useFile(file) {
-    this.file = file;
-    this.handle = null;
-  }
-
-  // Must be called from a click (the browser shows a permission prompt).
+  // Must be called from a click (the browser may show a permission prompt).
   async ensurePermission() {
-    if (!this.handle) return true;
+    if (!this.dir) return false;
     const opts = { mode: 'readwrite' };
-    if ((await this.handle.queryPermission(opts)) === 'granted') return true;
-    return (await this.handle.requestPermission(opts)) === 'granted';
+    if ((await this.dir.queryPermission(opts)) === 'granted') return true;
+    return (await this.dir.requestPermission(opts)) === 'granted';
   }
 
-  async read() {
-    const f = this.handle ? await this.handle.getFile() : this.file;
-    if (!f) throw new Error('No workbook chosen');
+  async _handle(fileName) {
+    try {
+      return await this.dir.getFileHandle(fileName);
+    } catch (e) {
+      if (e.name === 'NotFoundError') throw new Error(`${fileName} was not found in the "${this.name}" folder`);
+      throw e;
+    }
+  }
+
+  async read(fileName) {
+    const f = await (await this._handle(fileName)).getFile();
     return new Uint8Array(await f.arrayBuffer());
   }
 
-  // Save in place. Throws a friendly error if Excel has the file open.
-  async write(bytes) {
-    if (!this.handle) throw new Error('This browser cannot save in place');
+  async write(fileName, bytes) {
+    const h = await this._handle(fileName);
     let w;
     try {
-      w = await this.handle.createWritable();
+      w = await h.createWritable();
       await w.write(bytes);
       await w.close();
     } catch (e) {
       try { await w?.abort(); } catch { /* ignore */ }
       if (e.name === 'NoModificationAllowedError' || e.name === 'InvalidStateError' || /lock|in use|being used/i.test(e.message)) {
-        throw new Error(`Could not save ${this.name} – is it open in Excel? Close it and try again.`);
+        throw new Error(`Could not save ${fileName} – is it open in Excel? Close it and try again.`);
       }
-      throw new Error(`Could not save ${this.name}: ${e.message}`);
+      throw new Error(`Could not save ${fileName}: ${e.message}`);
     }
   }
 }

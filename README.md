@@ -31,19 +31,24 @@ format (Dec 2026), where the overlays are moved, rotated and scaled to fit.
 ### Bulk Totals
 
 1. Choose one or more picklist PDFs.
-2. Choose the Totals workbook (`Totals_New.xlsx`).
-3. Click **Enter Bulk Totals**. Each picklist's Bulk Delivery Order quantities and
-   city order count go into its drop-off location's column on the
+2. Click **Enter Bulk Totals**. Each picklist's Bulk Delivery Order quantities and
+   city order count go into `Totals_New.xlsx`, in its drop-off location's column on the
    `Enter Week 1-3` or `Enter Week 2-4` sheet. That column is cleared first.
 
-**Saving:** in Edge or Chrome the workbook is saved straight back into the file you
-chose, and the page remembers it for next time (the browser asks once per visit
-for permission to edit it). Close the workbook in Excel first. In other browsers,
-an updated copy is downloaded instead.
+### The Excel Files folder (one-time setup per computer)
+
+The first time on each computer, click **Connect Excel Files folder…** (shown on the
+Bulk Totals tab) and pick the folder that holds `Totals_New.xlsx` and the Truck
+workbooks. The page remembers it; after that the workbooks are found by name and
+saved in place. The browser may ask once per visit for permission to edit the folder.
+Close the workbook in Excel before processing.
+
+This needs **Edge or Chrome**. Other browsers can't open a folder, so they ask for
+the workbook each time and download an updated copy instead.
 
 Only the cells being filled in are changed. Formatting, formulas, print settings and
 all other sheets are left exactly as they were, and Excel recalculates the totals
-when the workbook is opened.
+when the workbook is opened. Workbook names are set in `EXCEL_FILES` in `js/config.js`.
 
 ## Changing settings
 
@@ -65,7 +70,7 @@ js/overlay.js         overlay logic (port of overlay_*.py)
 js/bulk.js            bulk totals logic (port of pdf_extractor.py / excel_writer.py)
 js/pdf-text.js        PDF text extraction (pdfplumber-style words and lines)
 js/xlsx-patch.js      edits individual cells inside an .xlsx without touching the rest
-js/workbook-file.js   choosing / saving workbooks from the browser
+js/workbook-file.js   opening / saving workbooks in the Excel Files folder
 js/config.js          settings
 assets/overlays/      overlay PDFs
 vendor/               pdf.js (Mozilla), pdf-lib and fflate, bundled so the page doesn't depend on outside sites

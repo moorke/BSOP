@@ -68,6 +68,18 @@ export const OUTPUT_SUFFIX = '_with_overlays';
 
 
 // =============================================================================
+// EXCEL WORKBOOKS
+// Names of the workbooks in the "Excel Files" folder.
+// =============================================================================
+
+export const EXCEL_FILES = {
+  totals: 'Totals_New.xlsx',
+  week13: 'Truck_Wk_1-3.xlsx',
+  week24: 'Truck_Wk_2-4.xlsx',
+};
+
+
+// =============================================================================
 // BULK TOTALS (Totals_New.xlsx)
 // =============================================================================
 

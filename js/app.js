@@ -1,7 +1,11 @@
 // Tabs, plus one script per module.
 
+import './ui-folder.js';
 import './ui-overlay.js';
 import './ui-bulk.js';
+
+// Tabs that work with the Excel workbooks show the folder bar.
+const NEEDS_EXCEL = new Set(['bulk', 'orders']);
 
 const tabs = [...document.querySelectorAll('.tab')];
 
@@ -13,6 +17,7 @@ function show(name) {
     const panel = document.getElementById('panel-' + t.dataset.panel);
     if (panel) panel.hidden = !on;
   }
+  document.getElementById('folder-bar').hidden = !NEEDS_EXCEL.has(name);
 }
 
 for (const t of tabs) {
