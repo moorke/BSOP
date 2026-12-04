@@ -65,3 +65,71 @@ export const NEW_FORMAT_BIN_NUMBER_POSITIONS = {
 
 // Added to the end of output file names.
 export const OUTPUT_SUFFIX = '_with_overlays';
+
+
+// =============================================================================
+// BULK TOTALS (Totals_New.xlsx)
+// =============================================================================
+
+// Sheet in Totals_New.xlsx that each drop-off location is written to.
+export const BULK_SHEET_FOR_LOCATION = {
+  'McMinnville': 'Enter Week 1-3',
+  'Keizer': 'Enter Week 1-3',
+  'Sherwood': 'Enter Week 1-3',
+  'West Salem': 'Enter Week 1-3',
+  'Salem': 'Enter Week 1-3',
+  'Ridgefield': 'Enter Week 2-4',
+  'Woodland': 'Enter Week 2-4',
+  'Longview': 'Enter Week 2-4',
+  'Hillsboro': 'Enter Week 2-4',
+  'Cedar Mill': 'Enter Week 2-4',
+};
+
+// Column on that sheet for each location (A=1, B=2, C=3, D=4 ...).
+export const BULK_COLUMN_FOR_LOCATION = {
+  'McMinnville': 4,  // D
+  'Keizer': 5,       // E
+  'Sherwood': 7,     // G
+  'West Salem': 8,   // H
+  'Salem': 9,        // I
+  'Longview': 4,     // D
+  'Woodland': 5,     // E
+  'Ridgefield': 6,   // F
+  'Cedar Mill': 8,   // H
+  'Hillsboro': 9,    // I
+};
+
+export const BULK_PRODUCT_COLUMN = 2;       // column B holds the product names
+export const BULK_FIRST_PRODUCT_ROW = 4;    // rows 1-3 are headers
+export const BULK_TOTAL_ORDERS_ROW = 2;     // "Total orders per city"
+
+// Pick-list item name -> Product name(s) in column B, where they differ.
+// Matching already ignores upper/lower case and extra spaces. Use a list when
+// the two Enter Week sheets name the row differently.
+export const BULK_PRODUCT_NAME_MAPPING = {
+  '2% milk': '2% Milk',                                    // older pick lists
+  'Milk, 2%': '2% Milk',                                   // newer pick lists
+  'Tortillas': ['Tortillas (Flour)', 'Tortillas'],         // older pick lists (flour only)
+  'Tortillas (flour)': ['Tortillas (Flour)', 'Tortillas'], // newer pick lists
+  'Tortillas (corn)': 'Tortillas (Corn)',
+  'Turkey (whole)': ['Turkey', 'Whole Turkey'],            // "Turkey" on Week 1-3, "Whole Turkey" on Week 2-4
+};
+
+// Products every Bulk Delivery Order should have; a warning is shown if one
+// is missing. (Tortillas (Corn) and Turkey are often not ordered, so they are
+// not listed.)
+export const BULK_EXPECTED_PRODUCTS = [
+  'Apples', 'Bananas', 'Grapes', 'Oranges',
+  'Cucumbers', 'Lettuce', 'Bell peppers', 'Broccoli', 'Carrots', 'Onions', 'Potatoes', 'Tomatoes',
+  'Butter', 'Cheddar cheese', 'Cottage cheese', 'Eggs', '2% Milk', 'Sour cream', 'Vanilla yogurt',
+  'Beef franks', 'Ground beef', 'Pork sausage', 'Stewing beef',
+  'Beef roast', 'Chicken breasts', 'Ham (sliced)', 'Pork Roast',
+  'Whole wheat bread', 'White bread', 'Hamburger buns', 'Hot dog buns', 'Tortillas (Flour)', 'Tortillas',
+];
+
+// Lines in the Bulk Delivery Order that are headings, not items.
+export const BULK_SKIP_HEADERS = ['Category / Item', 'Weight (lb)', 'Unit', 'Qty Per Unit'];
+export const BULK_SKIP_CATEGORIES = [
+  'Fresh Fruits', 'Fresh Vegetables', 'Dairy and Eggs', 'Meats (ordered by lb)',
+  'Meats (ordered by pkg)', 'Breads', 'Seasonal Items',
+];

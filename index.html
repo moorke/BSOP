@@ -12,7 +12,7 @@
       <h1>Bishops Storehouse Orders Processor</h1>
       <nav class="tabs" role="tablist">
         <button class="tab active" role="tab" data-panel="overlay">Overlays &amp; Bin Numbers</button>
-        <button class="tab" role="tab" data-panel="bulk" disabled title="Coming soon">Bulk Totals</button>
+        <button class="tab" role="tab" data-panel="bulk">Bulk Totals</button>
         <button class="tab" role="tab" data-panel="orders" disabled title="Coming soon">Orders</button>
       </nav>
     </div>
@@ -63,6 +63,41 @@
       <details class="log-box" open>
         <summary>Processing status</summary>
         <pre id="log" aria-live="polite"></pre>
+      </details>
+    </section>
+
+    <section id="panel-bulk" class="panel" hidden>
+      <p class="lead">Reads the Bulk Delivery Order quantities from each picklist and enters them
+        in the Totals workbook, in the drop-off location's column.</p>
+
+      <div class="step">
+        <h2><span class="num">1</span> Choose picklist PDFs</h2>
+        <label id="bulk-drop" class="drop">
+          <input id="bulk-files" type="file" accept="application/pdf,.pdf" multiple>
+          <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
+        </label>
+        <ul id="bulk-file-list" class="file-list"></ul>
+      </div>
+
+      <div class="step">
+        <h2><span class="num">2</span> Totals workbook</h2>
+        <div class="wb-row">
+          <button id="bulk-wb-btn" class="secondary">Choose Totals_New.xlsx…</button>
+          <span id="bulk-wb-name" class="wb-name">No workbook chosen</span>
+          <input id="bulk-wb-input" type="file" accept=".xlsx" hidden>
+        </div>
+        <p id="bulk-wb-note" class="note"></p>
+      </div>
+
+      <div class="step">
+        <h2><span class="num">3</span> Process</h2>
+        <button id="bulk-run" class="primary" disabled>Enter Bulk Totals</button>
+        <button id="bulk-download" class="secondary" hidden>Download updated workbook</button>
+      </div>
+
+      <details class="log-box" open>
+        <summary>Processing status</summary>
+        <pre id="bulk-log" aria-live="polite"></pre>
       </details>
     </section>
   </main>

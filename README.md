@@ -10,7 +10,7 @@ the storehouse computers.
 | Module | Status |
 |---|---|
 | Overlays & Bin Numbers (includes Late Orders) | ✅ Ready |
-| Bulk Totals | Planned |
+| Bulk Totals | ✅ Ready |
 | Orders | Planned |
 
 ### Overlays & Bin Numbers
@@ -28,6 +28,23 @@ suffix, so the separate “Rename Files” step is no longer needed.
 Both order-sheet formats are supported: the old format (to Mar 2026) and the new
 format (Dec 2026), where the overlays are moved, rotated and scaled to fit.
 
+### Bulk Totals
+
+1. Choose one or more picklist PDFs.
+2. Choose the Totals workbook (`Totals_New.xlsx`).
+3. Click **Enter Bulk Totals**. Each picklist's Bulk Delivery Order quantities and
+   city order count go into its drop-off location's column on the
+   `Enter Week 1-3` or `Enter Week 2-4` sheet. That column is cleared first.
+
+**Saving:** in Edge or Chrome the workbook is saved straight back into the file you
+chose, and the page remembers it for next time (the browser asks once per visit
+for permission to edit it). Close the workbook in Excel first. In other browsers,
+an updated copy is downloaded instead.
+
+Only the cells being filled in are changed. Formatting, formulas, print settings and
+all other sheets are left exactly as they were, and Excel recalculates the totals
+when the workbook is opened.
+
 ## Changing settings
 
 All settings are in [`js/config.js`](js/config.js): bin starting numbers, file-name
@@ -42,12 +59,16 @@ The overlay graphics are `assets/overlays/order_sheet_front_overlay.pdf` and
 ```
 index.html            the page
 css/style.css         styling
-js/app.js             page wiring
+js/app.js             tabs
+js/ui-*.js            page wiring for each tab
 js/overlay.js         overlay logic (port of overlay_*.py)
+js/bulk.js            bulk totals logic (port of pdf_extractor.py / excel_writer.py)
 js/pdf-text.js        PDF text extraction (pdfplumber-style words and lines)
+js/xlsx-patch.js      edits individual cells inside an .xlsx without touching the rest
+js/workbook-file.js   choosing / saving workbooks from the browser
 js/config.js          settings
 assets/overlays/      overlay PDFs
-vendor/               pdf.js (Mozilla) and pdf-lib, bundled so the page doesn't depend on outside sites
+vendor/               pdf.js (Mozilla), pdf-lib and fflate, bundled so the page doesn't depend on outside sites
 ```
 
 ## Running locally
