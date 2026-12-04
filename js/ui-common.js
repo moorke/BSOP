@@ -20,7 +20,8 @@ const isPdf = f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
  */
 export function setupPdfPicker({ drop, input, list, log, onChange }) {
   let files = [];
-  const set = fl => {
+  let prefilled = false;
+  const set = (fl, note) => {
     files = [...fl].filter(isPdf);
     list.innerHTML = '';
     for (const f of files) {
@@ -34,16 +35,27 @@ export function setupPdfPicker({ drop, input, list, log, onChange }) {
       list.appendChild(li);
     }
     if (log && files.length) {
-      log(`Selected ${files.length} file(s):`);
+      log(note || `Selected ${files.length} file(s):`);
       files.forEach(f => log(`  - ${f.name}`));
     }
     onChange(files);
   };
-  input.addEventListener('change', () => set(input.files));
+  const choose = fl => { prefilled = false; set(fl); };
+  input.addEventListener('change', () => choose(input.files));
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-  drop.addEventListener('drop', e => set(e.dataTransfer.files));
-  return { get files() { return files; } };
+  drop.addEventListener('drop', e => choose(e.dataTransfer.files));
+  return {
+    get files() { return files; },
+    // Fill in files chosen elsewhere (e.g. this week's picklists), unless the
+    // user has already chosen files here themselves.
+    prefill(fl, note) {
+      if (files.length && !prefilled) return false;
+      prefilled = true;
+      set(fl, note);
+      return true;
+    },
+  };
 }
 
 // Keep the browser from opening a PDF dropped anywhere else on the page.

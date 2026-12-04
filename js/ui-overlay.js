@@ -4,6 +4,7 @@
 import { OVERLAY_FILES } from './config.js';
 import { processPicklist, combinePdfs, loadOverlayBytes } from './overlay.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
+import { bulkDoneFiles, onWeekChange } from './week.js';
 
 /**
  * @param {string}  p     id prefix of the panel's elements ('' or 'late-')
@@ -32,6 +33,15 @@ export function setupOverlayPanel(p, late) {
     runBtn.disabled = !(picker.files.length > 0 && (!late || startNumber() !== null));
   }
   if (late) startInput.addEventListener('input', updateRunState);
+
+  // Regular overlays: load this week's picklists from Bulk Totals / Orders,
+  // unless different files have been chosen here.
+  if (!late) {
+    onWeekChange(() => {
+      const fl = bulkDoneFiles();
+      if (fl.length) picker.prefill(fl, "Using this week's picklists (from Bulk Totals and Orders):");
+    });
+  }
 
   function addResult(name, bytes, meta) {
     const blob = new Blob([bytes], { type: 'application/pdf' });

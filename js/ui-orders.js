@@ -10,6 +10,8 @@ import { EXCEL_FILES } from './config.js';
 
 const $ = id => document.getElementById(id);
 const runBtn = $('orders-run');
+const nextBtn = $('orders-next');
+nextBtn.addEventListener('click', () => showTab('overlay'));
 const downloadBox = $('orders-downloads');
 const fallbackStep = $('orders-wb-step');
 const wbInput = $('orders-wb-input');
@@ -24,6 +26,7 @@ $('orders-go-bulk').addEventListener('click', () => showTab('bulk'));
 // Orders always uses the picklists Bulk Totals has just processed.
 function showPicklists() {
   const files = bulkDoneFiles();
+  if (!files.length) nextBtn.hidden = true;
   waiting.hidden = files.length > 0;
   fileList.innerHTML = '';
   for (const f of files) {
@@ -65,6 +68,7 @@ function offerDownload(name, bytes) {
 
 runBtn.addEventListener('click', async () => {
   runBtn.disabled = true;
+  nextBtn.hidden = true;
   downloadBox.innerHTML = '';
   downloadBox.hidden = true;
   const inPlace = canSaveInPlace;
@@ -147,6 +151,7 @@ runBtn.addEventListener('click', async () => {
     }
   }
 
+  if (ok) nextBtn.hidden = false;
   log('');
   log.rule();
   log(`DONE: ${ok} succeeded, ${failed} failed, ${recipients} orders`, failed ? 'err' : 'ok');

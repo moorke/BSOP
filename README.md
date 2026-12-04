@@ -39,7 +39,11 @@ in `js/config.js` (English and Spanish). Both workbooks are in the Excel Files f
 
 ### Overlays
 
-1. Choose the week's picklist PDFs.
+Can be run on its own at any time. After Bulk Totals and Orders, click
+**Next: Apply Overlays →** on the Orders tab: this week's picklists are already
+loaded (choosing different files here is still possible).
+
+1. Choose the week's picklist PDFs (or use the ones already loaded).
 2. Click **Apply Overlays and Bin Numbers** and download the finished files.
 
 Bin numbers start at each drop-off location's number (`BIN_NUMBER_MAP` in `js/config.js`).
