@@ -3,6 +3,7 @@
 import './ui-folder.js';
 import './ui-overlay.js';
 import './ui-late.js';
+import './ui-rename.js';
 import './ui-bulk.js';
 
 // Tabs that work with the Excel workbooks show the folder bar.
@@ -30,4 +31,4 @@ for (const t of tabs) {
 }
 
 const fromHash = location.hash.slice(1);
-show(tabs.some(t => t.dataset.panel === fromHash && !t.disabled) ? fromHash : 'overlay');
+show(tabs.some(t => t.dataset.panel === fromHash && !t.disabled) ? fromHash : 'bulk');

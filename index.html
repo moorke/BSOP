@@ -11,10 +11,11 @@
     <div class="wrap">
       <h1>Bishops Storehouse Orders Processor</h1>
       <nav class="tabs" role="tablist">
-        <button class="tab active" role="tab" data-panel="overlay">Overlays &amp; Bin Numbers</button>
-        <button class="tab" role="tab" data-panel="late">Late Orders</button>
         <button class="tab" role="tab" data-panel="bulk">Bulk Totals</button>
         <button class="tab" role="tab" data-panel="orders" disabled title="Coming soon">Orders</button>
+        <button class="tab" role="tab" data-panel="overlay">Overlays</button>
+        <button class="tab" role="tab" data-panel="late">Late Orders</button>
+        <button class="tab" role="tab" data-panel="rename">Renaming</button>
       </nav>
     </div>
   </header>
@@ -25,9 +26,39 @@
       <button id="folder-btn" class="secondary small" hidden></button>
     </div>
 
-    <section id="panel-overlay" class="panel">
+    <section id="panel-bulk" class="panel" hidden>
+      <p class="lead">Reads the Bulk Delivery Order quantities from each picklist and enters them
+        in Totals_New.xlsx, in the drop-off location's column.</p>
+
+      <div class="step">
+        <h2><span class="num">1</span> Choose picklist PDFs</h2>
+        <label id="bulk-drop" class="drop">
+          <input id="bulk-files" type="file" accept="application/pdf,.pdf" multiple>
+          <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
+        </label>
+        <ul id="bulk-file-list" class="file-list"></ul>
+      </div>
+
+      <div id="bulk-wb-step" class="step">
+        <h2><span class="num">2</span> Choose Totals_New.xlsx</h2>
+        <input id="bulk-wb-input" type="file" accept=".xlsx">
+      </div>
+
+      <div class="step">
+        <h2><span id="bulk-run-num" class="num">2</span> Process</h2>
+        <button id="bulk-run" class="primary" disabled>Enter Bulk Totals</button>
+        <button id="bulk-download" class="secondary" hidden>Download updated workbook</button>
+      </div>
+
+      <details class="log-box" open>
+        <summary>Processing status</summary>
+        <pre id="bulk-log" aria-live="polite"></pre>
+      </details>
+    </section>
+
+    <section id="panel-overlay" class="panel" hidden>
       <p class="lead">Adds the form overlays and bin numbers to the week's picklists. Bin numbers
-        start at each drop-off location's number. Your files stay on this computer – nothing is uploaded.</p>
+        are assigned automatically from each drop-off location's starting number.</p>
 
       <div class="step">
         <h2><span class="num">1</span> Choose picklist PDFs</h2>
@@ -63,17 +94,6 @@
         number you enter and continuing across all the files.</p>
 
       <div class="step">
-        <h2><span class="num">0</span> Prepare files <span class="optional">(optional)</span></h2>
-        <p class="note-inline">Adds the location prefix (for example <code>H_</code>) to
-          <code>order*.pdf</code> and <code>picklist*.pdf</code> files in Downloads.</p>
-        <div class="row">
-          <button id="late-rename" class="secondary">Rename Files</button>
-          <button id="late-rename-folder" class="secondary small" hidden>Change folder…</button>
-          <span id="late-rename-status" class="note-inline"></span>
-        </div>
-      </div>
-
-      <div class="step">
         <h2><span class="num">1</span> Choose late-order PDFs</h2>
         <label id="late-drop" class="drop">
           <input id="late-files" type="file" accept="application/pdf,.pdf" multiple>
@@ -107,33 +127,24 @@
       </details>
     </section>
 
-    <section id="panel-bulk" class="panel" hidden>
-      <p class="lead">Reads the Bulk Delivery Order quantities from each picklist and enters them
-        in Totals_New.xlsx, in the drop-off location's column.</p>
+
+    <section id="panel-rename" class="panel" hidden>
+      <p class="lead">Adds the location prefix (for example <code>H_</code>) to the
+        <code>order*.pdf</code> and <code>picklist*.pdf</code> files in the Downloads folder,
+        so they're easy to tell apart. Files that already have a prefix are left alone.</p>
 
       <div class="step">
-        <h2><span class="num">1</span> Choose picklist PDFs</h2>
-        <label id="bulk-drop" class="drop">
-          <input id="bulk-files" type="file" accept="application/pdf,.pdf" multiple>
-          <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
-        </label>
-        <ul id="bulk-file-list" class="file-list"></ul>
-      </div>
-
-      <div id="bulk-wb-step" class="step">
-        <h2><span class="num">2</span> Choose Totals_New.xlsx</h2>
-        <input id="bulk-wb-input" type="file" accept=".xlsx">
-      </div>
-
-      <div class="step">
-        <h2><span id="bulk-run-num" class="num">2</span> Process</h2>
-        <button id="bulk-run" class="primary" disabled>Enter Bulk Totals</button>
-        <button id="bulk-download" class="secondary" hidden>Download updated workbook</button>
+        <h2><span class="num">1</span> Rename downloaded files</h2>
+        <div class="row">
+          <button id="rename-run" class="primary">Rename Files</button>
+          <button id="rename-folder" class="secondary small" hidden>Change folder…</button>
+          <span id="rename-status" class="note-inline"></span>
+        </div>
       </div>
 
       <details class="log-box" open>
         <summary>Processing status</summary>
-        <pre id="bulk-log" aria-live="polite"></pre>
+        <pre id="rename-log" aria-live="polite"></pre>
       </details>
     </section>
   </main>

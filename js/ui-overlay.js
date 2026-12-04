@@ -136,7 +136,7 @@ export function setupOverlayPanel(p, late) {
   });
 
   log(late
-    ? 'Ready. Rename the downloaded files if needed, then choose the late-order PDF file(s).'
+    ? 'Ready. Choose the late-order PDF file(s) and enter the starting bin number.'
     : 'Ready. Choose picklist PDF file(s) to begin.');
   return { log };
 }

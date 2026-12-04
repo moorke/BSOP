@@ -9,12 +9,20 @@ the storehouse computers.
 
 | Module | Status |
 |---|---|
-| Overlays & Bin Numbers | ✅ Ready |
-| Late Orders | ✅ Ready |
 | Bulk Totals | ✅ Ready |
 | Orders | Planned |
+| Overlays | ✅ Ready |
+| Late Orders | ✅ Ready |
+| Renaming | ✅ Ready |
 
-### Overlays & Bin Numbers
+### Bulk Totals
+
+1. Choose one or more picklist PDFs.
+2. Click **Enter Bulk Totals**. Each picklist's Bulk Delivery Order quantities and
+   city order count go into `Totals_New.xlsx`, in its drop-off location's column on the
+   `Enter Week 1-3` or `Enter Week 2-4` sheet. That column is cleared first.
+
+### Overlays
 
 1. Choose the week's picklist PDFs.
 2. Click **Apply Overlays and Bin Numbers** and download the finished files.
@@ -26,19 +34,16 @@ format (Dec 2026), where the overlays are moved, rotated and scaled to fit.
 
 ### Late Orders
 
-0. *(Optional)* **Rename Files** adds the location prefix to `order*.pdf` and
-   `picklist*.pdf` files in the Downloads folder, the same as the old program. The first
-   time on each computer, choose the Downloads folder; it is remembered. (Edge or Chrome.)
 1. Choose the late-order PDFs.
 2. Enter the starting bin number. Numbering continues across all the files.
 3. Optionally combine everything into one PDF, then click **Apply Overlays and Bin Numbers**.
 
-### Bulk Totals
+### Renaming
 
-1. Choose one or more picklist PDFs.
-2. Click **Enter Bulk Totals**. Each picklist's Bulk Delivery Order quantities and
-   city order count go into `Totals_New.xlsx`, in its drop-off location's column on the
-   `Enter Week 1-3` or `Enter Week 2-4` sheet. That column is cleared first.
+**Rename Files** adds the location prefix (for example `H_`) to `order*.pdf` and
+`picklist*.pdf` files in the Downloads folder, the same as the old Late Orders program.
+The first time on each computer, choose the Downloads folder; it is remembered.
+Needs Edge or Chrome.
 
 ### The Excel Files folder (one-time setup per computer)
 
