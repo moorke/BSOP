@@ -1,6 +1,9 @@
 // Renaming: adds the location prefix (e.g. "H_") to the picklist PDFs the
 // user chooses, whatever they are called. Files that already start with a
 // prefix are left alone. Ported from LateOrders+/rename_file.py.
+//
+// Each chosen file is renamed in place with FileSystemFileHandle.move()
+// (Chrome/Edge 111+), so no folder has to be connected.
 
 import { openPdf, readAllPages } from './pdf-text.js';
 import { identifyPagePairs, extractDropoffLocation, filenamePrefixFor, hasPrefix } from './overlay.js';
@@ -18,37 +21,55 @@ export async function prefixForPdf(bytes) {
   return prefix ? { prefix, location } : { prefix: '', reason: `No prefix set for "${location}"` };
 }
 
+export const alreadyPrefixed = name => hasPrefix(name.replace(/\.pdf$/i, ''));
+
 /**
  * Rename the chosen files.
- * @param {import('./workbook-file.js').LinkedFolder} folder  connected folder the files are in
- * @param {FileSystemFileHandle[]} handles                    files chosen by the user
+ * @param {FileSystemFileHandle[]} handles  files chosen by the user
+ * @returns {{renamed, skipped, failed, results: {handle, oldName, newName?, status, message?}[]}}
  */
-export async function renameChosenFiles(folder, handles, log = () => {}) {
-  const result = { total: handles.length, renamed: 0, skipped: 0, failed: 0 };
+export async function renameChosenFiles(handles, log = () => {}) {
+  const out = { renamed: 0, skipped: 0, failed: 0, results: [] };
+
+  // Ask Chrome for permission to change the files first (while this still
+  // counts as part of the click).
+  const allowed = new Map();
+  for (const h of handles) {
+    if (alreadyPrefixed(h.name)) continue;
+    try {
+      const opts = { mode: 'readwrite' };
+      allowed.set(h, (await h.queryPermission(opts)) === 'granted' || (await h.requestPermission(opts)) === 'granted');
+    } catch {
+      allowed.set(h, false);
+    }
+  }
 
   for (const h of handles) {
-    const name = h.name;
-    if (hasPrefix(name.replace(/\.pdf$/i, ''))) {
-      result.skipped++;
-      log(`⊘ ${name}  (already has a prefix)`);
+    const oldName = h.name;
+    if (alreadyPrefixed(oldName)) {
+      out.skipped++;
+      out.results.push({ handle: h, oldName, status: 'skipped' });
+      log(`⊘ ${oldName}  (already has a prefix)`);
       continue;
     }
     try {
-      // The file must be directly in the connected folder so it can be renamed there.
-      const path = await folder.dir.resolve(h);
-      if (!path || path.length !== 1) {
-        throw new Error(`Not in the "${folder.name}" folder – choose files from that folder, or change the folder`);
-      }
+      if (!allowed.get(h)) throw new Error('Permission to rename this file was not given – click Rename Files again and choose Allow');
+      if (typeof h.move !== 'function') throw new Error('This browser cannot rename files – use Chrome or Edge');
       const { prefix, reason } = await prefixForPdf(new Uint8Array(await (await h.getFile()).arrayBuffer()));
       if (!prefix) throw new Error(reason);
-      const newName = prefix + name;
-      await folder.rename(name, newName);
-      result.renamed++;
-      log(`✓ ${name}  →  ${newName}`, 'ok');
+      const newName = prefix + oldName;
+      await h.move(newName);
+      out.renamed++;
+      out.results.push({ handle: h, oldName, newName, status: 'renamed' });
+      log(`✓ ${oldName}  →  ${newName}`, 'ok');
     } catch (e) {
-      result.failed++;
-      log(`✗ ${name}  ${e.message}`, 'err');
+      const message = e.name === 'NoModificationAllowedError'
+        ? 'The file is open in another program – close it and try again'
+        : e.message;
+      out.failed++;
+      out.results.push({ handle: h, oldName, status: 'failed', message });
+      log(`✗ ${oldName}  ${message}`, 'err');
     }
   }
-  return result;
+  return out;
 }

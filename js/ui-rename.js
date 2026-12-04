@@ -1,81 +1,75 @@
-// Page wiring for the Renaming tab: the user chooses picklist PDFs and the
-// location prefix is added to each name.
+// Page wiring for the Renaming tab: choose picklist PDFs (any names), then
+// click Rename Files to add the location prefix to each.
 
-import { LinkedFolder, canSaveInPlace } from './workbook-file.js';
-import { renameChosenFiles } from './rename.js';
+import { renameChosenFiles, alreadyPrefixed } from './rename.js';
 import { makeLogger } from './ui-common.js';
 
 const $ = id => document.getElementById(id);
 const log = makeLogger($('rename-log'));
-const folder = new LinkedFolder('downloads-folder', { startIn: 'downloads' });
+const chooseBtn = $('rename-choose');
 const runBtn = $('rename-run');
-const folderBtn = $('rename-folder');
-const status = $('rename-status');
+const list = $('rename-file-list');
+const note = $('rename-note');
 
-function render() {
-  if (!canSaveInPlace) {
-    status.textContent = 'Renaming needs Chrome or Edge. (Finished overlay files still get the location prefix.)';
-    runBtn.disabled = true;
-    folderBtn.hidden = true;
-    return;
+let chosen = [];    // FileSystemFileHandle[]
+
+function showList() {
+  list.innerHTML = '';
+  for (const h of chosen) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    const info = document.createElement('span');
+    name.textContent = h.name;
+    info.className = 'size';
+    info.textContent = alreadyPrefixed(h.name) ? 'already has a prefix' : '';
+    li.append(name, info);
+    list.appendChild(li);
   }
-  folderBtn.hidden = false;
-  if (folder.connected) {
-    status.innerHTML = 'Files are renamed in the <strong></strong> folder.';
-    status.querySelector('strong').textContent = folder.name;
-    folderBtn.textContent = 'Change folder…';
-    runBtn.disabled = false;
-  } else {
-    status.textContent = 'One-time setup on this computer: choose the folder the picklists are downloaded to (usually Downloads).';
-    folderBtn.textContent = 'Choose folder…';
-    runBtn.disabled = true;
-  }
+  runBtn.disabled = !chosen.length;
 }
 
-folderBtn.addEventListener('click', async () => {
-  try {
-    await folder.pick();
-  } catch (e) {
-    if (e.name !== 'AbortError') log(`ERROR: ${e.message}`, 'err');
-  }
-  render();
-});
+if (!('showOpenFilePicker' in window)) {
+  note.textContent = 'Renaming needs Chrome or Edge. (Finished overlay files still get the location prefix.)';
+  chooseBtn.disabled = true;
+}
 
-runBtn.addEventListener('click', async () => {
-  let handles;
+chooseBtn.addEventListener('click', async () => {
   try {
-    if (!(await folder.ensurePermission())) {
-      log('Permission to rename files in the folder was not given.', 'err');
-      return;
-    }
-    handles = await window.showOpenFilePicker({
+    chosen = await window.showOpenFilePicker({
+      id: 'bsop-rename',
+      startIn: 'downloads',
       multiple: true,
-      startIn: folder.dir,
       types: [{ description: 'PDF files', accept: { 'application/pdf': ['.pdf'] } }],
     });
   } catch (e) {
     if (e.name !== 'AbortError') log(`ERROR: ${e.message}`, 'err');
     return;
   }
+  log(`Chosen ${chosen.length} file(s):`);
+  chosen.forEach(h => log(`  - ${h.name}`));
+  showList();
+});
 
+runBtn.addEventListener('click', async () => {
+  if (!chosen.length) return;
   runBtn.disabled = true;
+  chooseBtn.disabled = true;
   try {
     log('');
     log.rule();
-    log(`RENAMING ${handles.length} FILE(S)`, 'head');
+    log(`RENAMING ${chosen.length} FILE(S)`, 'head');
     log.rule();
-    const r = await renameChosenFiles(folder, handles, (m, cls) => log('  ' + m, cls));
+    const r = await renameChosenFiles(chosen, (m, cls) => log('  ' + m, cls));
     log(`Renamed: ${r.renamed}   Already prefixed: ${r.skipped}   Errors: ${r.failed}`, r.failed ? 'err' : 'ok');
     log.rule();
+    // Keep only the files that still need renaming, so "Rename Files" can be clicked again.
+    chosen = r.results.filter(x => x.status === 'failed').map(x => x.handle);
   } catch (e) {
     log(`ERROR: ${e.message}`, 'err');
   } finally {
-    render();
+    chooseBtn.disabled = false;
+    showList();
   }
 });
 
-(async () => {
-  await folder.restore();
-  render();
-  log('Ready.');
-})();
+log('Ready. Click Choose Picklists… to pick the files to rename.');
