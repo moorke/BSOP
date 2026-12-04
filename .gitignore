@@ -1,0 +1,12 @@
+# Picklists and workbooks contain recipients' names – never commit them.
+*.pdf
+*.xlsx
+*.xls
+*.xlsm
+!assets/**/*.pdf
+
+# Local tooling
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
