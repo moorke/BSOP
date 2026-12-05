@@ -35,7 +35,7 @@ formats are supported.
 
 ### Late Orders
 
-1. Choose the late-order PDFs.
+1. **Choose late order sheets** (the late-order PDFs).
 2. Enter the starting bin number. Numbering continues across all the files.
 3. Optionally combine everything into one PDF, then click **Apply Overlays**.
 
