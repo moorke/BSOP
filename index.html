@@ -56,14 +56,14 @@
           <h2><span class="num">2</span> Bulk totals</h2>
           <button id="proc-bulk" class="primary" disabled>Bulk Totals</button>
         </div>
-        <div class="slot">
+        <div class="slot" id="proc-slot3">
           <div id="proc-ghost3" class="ghost">Step 3 appears after Bulk Totals</div>
           <div id="proc-step3" class="step" hidden>
             <h2><span class="num">3</span> Next</h2>
             <button id="proc-orders" class="primary">Orders</button>
           </div>
         </div>
-        <div class="slot">
+        <div class="slot" id="proc-slot4">
           <div id="proc-ghost4" class="ghost">Step 4 appears after Orders</div>
           <div id="proc-step4" class="step" hidden>
             <h2><span class="num">4</span> Next</h2>
@@ -71,6 +71,7 @@
             <button id="proc-overlays" class="primary">Apply Overlays</button>
           </div>
         </div>
+        <div id="proc-complete" class="complete" hidden>Processing Complete</div>
       </div>
 
       <details class="log-box" open>
@@ -155,7 +156,7 @@
   <footer class="wrap foot">
     Everything is processed on this computer. Picklists and workbooks are never uploaded –
     only the page itself comes from the internet.
-    <span class="version">Version 2026-12-05b</span>
+    <span class="version">Version 2026-12-05c</span>
   </footer>
 
   <script type="module" src="js/app.js"></script>

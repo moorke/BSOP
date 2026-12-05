@@ -29,8 +29,9 @@ The previous five-tab version is kept on the `v1-five-tabs` branch so it can be 
    numbers (from each location's starting number, `BIN_NUMBER_MAP`), optionally combined
    into one PDF. Files are named with the location prefix and `_with_overlays`.
 
-Steps 2–4 sit side by side so the status window stays in place. Choosing different
-picklists hides steps 3 and 4 again. Both old (to Mar 2026) and new (Dec 2026) order-sheet
+Steps 2–4 sit side by side so the status window stays in place. When Apply Overlays
+finishes without errors, steps 3 and 4 are replaced by **Processing Complete**. Choosing
+different picklists (or clicking Bulk Totals again) starts over. Both old (to Mar 2026) and new (Dec 2026) order-sheet
 formats are supported.
 
 ### Late Orders

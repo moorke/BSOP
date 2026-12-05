@@ -40,10 +40,11 @@ $('proc-truck-input').addEventListener('change', e => {
 let busy = false;
 let bulkDone = false;
 let ordersDone = false;
+let overlaysDone = false;
 
 const picker = setupPdfPicker({
   drop: $('proc-drop'), input: $('proc-files'), list: $('proc-file-list'), log,
-  onChange: () => { bulkDone = false; ordersDone = false; updateButtons(); },
+  onChange: () => { bulkDone = false; ordersDone = false; overlaysDone = false; updateButtons(); },
 });
 
 function showStep(step, ghost, on) {
@@ -54,6 +55,11 @@ function showStep(step, ghost, on) {
 function updateButtons() {
   showStep(step3, ghost3, bulkDone);
   showStep(step4, ghost4, bulkDone && ordersDone);
+  // When all four steps are done, steps 3 and 4 give way to "Processing Complete".
+  const complete = bulkDone && ordersDone && overlaysDone;
+  $('proc-slot3').hidden = complete;
+  $('proc-slot4').hidden = complete;
+  $('proc-complete').hidden = !complete;
   const haveFiles = picker.files.length > 0;
   bulkBtn.disabled = busy || !haveFiles || !(canSaveInPlace ? excelFolder.connected : fallbackTotals);
   ordersBtn.disabled = busy || !(canSaveInPlace ? excelFolder.connected : fallbackTrucks.size);
@@ -117,6 +123,7 @@ bulkBtn.addEventListener('click', async () => {
   if (!(await excelPermission())) return;
   bulkDone = false;
   ordersDone = false;
+  overlaysDone = false;
   const files = picker.files;
   await run(`BULK TOTALS – ${files.length} picklist(s)`, async () => {
     const name = canSaveInPlace ? EXCEL_FILES.totals : fallbackTotals.name;
@@ -148,6 +155,7 @@ bulkBtn.addEventListener('click', async () => {
 ordersBtn.addEventListener('click', async () => {
   if (!(await excelPermission())) return;
   ordersDone = false;
+  overlaysDone = false;
   const files = picker.files;
   await run(`ORDERS – ${files.length} picklist(s)`, async () => {
     const books = new Map();
@@ -200,6 +208,7 @@ overlaysBtn.addEventListener('click', async () => {
     try { useFolder = await outputFolder.ensurePermission(); } catch { useFolder = false; }
     if (!useFolder) log('Permission to save into the folder was not given – files will be downloaded instead.', 'err');
   }
+  overlaysDone = false;
   const files = picker.files;
   await run(`APPLY OVERLAYS – ${files.length} picklist(s)`, async () => {
     const overlayBytes = await loadOverlayBytes(OVERLAY_FILES);
@@ -245,6 +254,8 @@ overlaysBtn.addEventListener('click', async () => {
       }
     }
     log(`DONE: ${files.length - failed} succeeded, ${failed} failed, ${recipients} orders`, failed ? 'err' : 'ok');
+    overlaysDone = failed === 0;
+    if (overlaysDone) log('Processing complete.', 'ok');
   });
 });
 

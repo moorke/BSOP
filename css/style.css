@@ -132,5 +132,11 @@ button.small { padding: 5px 12px; font-size: 13px; }
   color: var(--muted); font-size: 13px; text-align: center; padding: 12px;
 }
 .small-check { font-size: 13px; margin: 0 0 10px; }
+.complete {
+  grid-column: 2 / span 2; min-height: 150px; border-radius: 8px;
+  border: 1px solid #b8d8bf; background: #f1f8f2; color: var(--ok);
+  display: grid; place-items: center; font-size: 20px; font-weight: 600;
+}
+@media (max-width: 640px) { .complete { grid-column: auto; } }
 .log-box pre a { color: var(--accent-dark); font-weight: 600; }
 @media (max-width: 640px) { .step-row { grid-template-columns: 1fr; } }
