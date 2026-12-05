@@ -78,7 +78,7 @@ button.primary:disabled { background: #b9c4ca; border-color: #b9c4ca; cursor: de
 button.secondary { background: #fff; color: var(--accent-dark); border: 1px solid var(--accent); }
 
 .folder-bar {
-  margin: 18px 0 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
+  margin: 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
   display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
   background: var(--card); font-size: 14px;
 }
@@ -118,3 +118,19 @@ button.small { padding: 5px 12px; font-size: 13px; }
 
 .foot .version { float: right; }
 .foot { color: var(--muted); font-size: 12px; padding-top: 10px; padding-bottom: 24px; }
+
+/* Process Orders */
+.bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.bars .out-bar { margin: 0; }
+.step-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.step-row .step, .step-row .ghost { margin: 0; height: 100%; min-height: 150px; }
+.step-row .step { display: flex; flex-direction: column; }
+.step-row .step button.primary { margin-top: auto; width: 100%; }
+.slot { display: grid; }
+.ghost {
+  border: 1.5px dashed var(--line); border-radius: 8px; display: grid; place-items: center;
+  color: var(--muted); font-size: 13px; text-align: center; padding: 12px;
+}
+.small-check { font-size: 13px; margin: 0 0 10px; }
+.log-box pre a { color: var(--accent-dark); font-weight: 600; }
+@media (max-width: 640px) { .step-row { grid-template-columns: 1fr; } }

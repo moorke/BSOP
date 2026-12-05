@@ -1,10 +1,9 @@
-// Page wiring for the Overlays & Bin Numbers tab and the Late Orders tab.
-// Both apply the same overlays; they differ only in where bin numbers start.
+// Overlay panel wiring, used by the Late Orders tab (bin numbers start at a
+// typed-in number and continue across all files).
 
 import { OVERLAY_FILES } from './config.js';
 import { processPicklist, combinePdfs, loadOverlayBytes } from './overlay.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
-import { bulkDoneFiles, onWeekChange } from './week.js';
 import { outputFolder, canSaveInPlace, setupOutputBar } from './ui-output.js';
 
 /**
@@ -36,14 +35,6 @@ export function setupOverlayPanel(p, late) {
   }
   if (late) startInput.addEventListener('input', updateRunState);
 
-  // Regular overlays: load this week's picklists from Bulk Totals / Orders,
-  // unless different files have been chosen here.
-  if (!late) {
-    onWeekChange(() => {
-      const fl = bulkDoneFiles();
-      if (fl.length) picker.prefill(fl, "Using this week's picklists (from Bulk Totals and Orders):");
-    });
-  }
 
   // saved: true when the file was written to the output folder (the link then
   // opens it for viewing/printing instead of downloading it again).
@@ -172,4 +163,3 @@ export function setupOverlayPanel(p, late) {
   return { log };
 }
 
-setupOverlayPanel('', false);

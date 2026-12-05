@@ -11,114 +11,71 @@
     <div class="wrap">
       <h1>Bishops Storehouse Orders Processor</h1>
       <nav class="tabs" role="tablist">
-        <button class="tab" role="tab" data-panel="bulk">Bulk Totals</button>
-        <button class="tab" role="tab" data-panel="orders">Orders</button>
-        <button class="tab" role="tab" data-panel="overlay">Overlays</button>
+        <button class="tab" role="tab" data-panel="process">Process Orders</button>
         <button class="tab" role="tab" data-panel="late">Late Orders</button>
-        <button class="tab" role="tab" data-panel="rename">Renaming</button>
+        <button class="tab" role="tab" data-panel="rename">Rename Picklists</button>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <div id="folder-bar" class="folder-bar" hidden>
-      <span id="folder-text"></span>
-      <button id="folder-btn" class="secondary small" hidden></button>
-    </div>
+    <section id="panel-process" class="panel">
+      <p class="lead">This week's picklists: enter the bulk totals, then the orders, then apply the overlays.</p>
 
-    <section id="panel-bulk" class="panel" hidden>
-      <p class="lead">Reads the Bulk Delivery Order quantities from each picklist and enters them
-        in Totals_New.xlsx, in the drop-off location's column.</p>
+      <div class="bars">
+        <div id="folder-bar" class="folder-bar">
+          <span id="folder-text"></span>
+          <button id="folder-btn" class="secondary small" hidden></button>
+        </div>
+        <div id="proc-out-bar" class="out-bar">
+          <span id="proc-out-text"></span>
+          <button id="proc-out-btn" class="secondary small" hidden></button>
+        </div>
+      </div>
+
+      <div id="proc-fallback" class="step" hidden>
+        <h2>Workbooks</h2>
+        <p class="note-inline">This browser can't open the Excel Files folder. Choose the workbooks here; updated copies are downloaded.</p>
+        <div class="row">
+          <label>Totals_New.xlsx <input id="proc-totals-input" type="file" accept=".xlsx"></label>
+          <label>Truck workbook(s) <input id="proc-truck-input" type="file" accept=".xlsx" multiple></label>
+        </div>
+      </div>
 
       <div class="step">
         <h2><span class="num">1</span> Choose picklist PDFs</h2>
-        <label id="bulk-drop" class="drop">
-          <input id="bulk-files" type="file" accept="application/pdf,.pdf" multiple>
+        <label id="proc-drop" class="drop">
+          <input id="proc-files" type="file" accept="application/pdf,.pdf" multiple>
           <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
         </label>
-        <ul id="bulk-file-list" class="file-list"></ul>
+        <ul id="proc-file-list" class="file-list"></ul>
       </div>
 
-      <div id="bulk-wb-step" class="step">
-        <h2><span class="num">2</span> Choose Totals_New.xlsx</h2>
-        <input id="bulk-wb-input" type="file" accept=".xlsx">
-      </div>
-
-      <div class="step">
-        <h2><span id="bulk-run-num" class="num">2</span> Process</h2>
-        <button id="bulk-run" class="primary" disabled>Enter Bulk Totals</button>
-        <button id="bulk-download" class="secondary" hidden>Download updated workbook</button>
-      </div>
-
-      <details class="log-box" open>
-        <summary>Processing status</summary>
-        <pre id="bulk-log" aria-live="polite"></pre>
-      </details>
-    </section>
-
-    <section id="panel-orders" class="panel" hidden>
-      <p class="lead">Reads each recipient's order from the picklists and fills in one row per
-        recipient on the drop-off location's sheet in the Truck workbook (Truck_Wk_1-3.xlsx or Truck_Wk_2-4.xlsx).</p>
-
-      <div class="step">
-        <h2><span class="num">1</span> This week's picklists</h2>
-        <div id="orders-waiting" class="waiting">
-          <p>Run <strong>Bulk Totals</strong> first – Orders uses the same picklists, so you won't need to choose them again.</p>
-          <button id="orders-go-bulk" class="secondary">Go to Bulk Totals</button>
+      <div class="step-row">
+        <div class="step">
+          <h2><span class="num">2</span> Bulk totals</h2>
+          <button id="proc-bulk" class="primary" disabled>Bulk Totals</button>
         </div>
-        <ul id="orders-file-list" class="file-list"></ul>
-      </div>
-
-      <div id="orders-wb-step" class="step">
-        <h2><span class="num">2</span> Choose the Truck workbook(s)</h2>
-        <input id="orders-wb-input" type="file" accept=".xlsx" multiple>
-      </div>
-
-      <div class="step">
-        <h2><span id="orders-run-num" class="num">2</span> Process</h2>
-        <button id="orders-run" class="primary" disabled>Enter Orders</button>
-        <div id="orders-downloads" class="row downloads" hidden></div>
-      </div>
-
-      <details class="log-box" open>
-        <summary>Processing status</summary>
-        <pre id="orders-log" aria-live="polite"></pre>
-      </details>
-    </section>
-
-    <section id="panel-overlay" class="panel" hidden>
-      <p class="lead">Adds the form overlays and bin numbers to the week's picklists. Bin numbers
-        are assigned automatically from each drop-off location's starting number.</p>
-
-      <div class="step">
-        <h2><span class="num">1</span> Choose picklist PDFs</h2>
-        <label id="drop" class="drop">
-          <input id="files" type="file" accept="application/pdf,.pdf" multiple>
-          <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
-        </label>
-        <ul id="file-list" class="file-list"></ul>
-      </div>
-
-      <div class="step">
-        <h2><span class="num">2</span> Process</h2>
-        <label class="check">
-          <input id="combine" type="checkbox">
-          <span>Also combine all files into one PDF (for printing in one go)</span>
-        </label>
-        <div id="out-bar" class="out-bar">
-          <span id="out-text"></span>
-          <button id="out-btn" class="secondary small" hidden></button>
+        <div class="slot">
+          <div id="proc-ghost3" class="ghost">Step 3 appears after Bulk Totals</div>
+          <div id="proc-step3" class="step" hidden>
+            <h2><span class="num">3</span> Next</h2>
+            <button id="proc-orders" class="primary">Orders</button>
+          </div>
         </div>
-        <button id="run" class="primary" disabled>Apply Overlays</button>
-        <div id="results" class="results" hidden>
-          <h3>Finished files</h3>
-          <ul id="result-list"></ul>
+        <div class="slot">
+          <div id="proc-ghost4" class="ghost">Step 4 appears after Orders</div>
+          <div id="proc-step4" class="step" hidden>
+            <h2><span class="num">4</span> Next</h2>
+            <label class="check small-check"><input id="proc-combine" type="checkbox"><span>Combine into one PDF</span></label>
+            <button id="proc-overlays" class="primary">Apply Overlays</button>
+          </div>
         </div>
       </div>
 
       <details class="log-box" open>
         <summary>Processing status</summary>
-        <pre id="log" aria-live="polite"></pre>
+        <pre id="proc-log" aria-live="polite"></pre>
       </details>
     </section>
 
@@ -127,7 +84,7 @@
         number you enter and continuing across all the files.</p>
 
       <div class="step">
-        <h2><span class="num">1</span> Choose late-order PDFs</h2>
+        <h2><span class="num">1</span> Choose late order sheets</h2>
         <label id="late-drop" class="drop">
           <input id="late-files" type="file" accept="application/pdf,.pdf" multiple>
           <span class="drop-text">Drop PDF files here, or <u>browse</u></span>
@@ -198,7 +155,7 @@
   <footer class="wrap foot">
     Everything is processed on this computer. Picklists and workbooks are never uploaded –
     only the page itself comes from the internet.
-    <span class="version">Version 2026-12-04b</span>
+    <span class="version">Version 2026-12-05a</span>
   </footer>
 
   <script type="module" src="js/app.js"></script>

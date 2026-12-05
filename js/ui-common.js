@@ -9,6 +9,20 @@ export function makeLogger(pre) {
     pre.scrollTop = pre.scrollHeight;
   };
   log.rule = () => log('='.repeat(60), 'head');
+  // A line with a link, e.g. a finished file to open or download.
+  log.link = (before, label, href, { download = null, cls = 'ok' } = {}) => {
+    const line = document.createElement('div');
+    line.className = cls;
+    line.append(before);
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = label;
+    if (download) a.download = download;
+    else { a.target = '_blank'; a.rel = 'noopener'; }
+    line.append(a);
+    pre.appendChild(line);
+    pre.scrollTop = pre.scrollHeight;
+  };
   return log;
 }
 

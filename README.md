@@ -5,54 +5,33 @@ in the browser: picklist PDFs and Excel files are processed on the computer
 that opens the page and are never uploaded anywhere. Nothing is installed on
 the storehouse computers.
 
-## Modules
+## Tabs
 
-| Module | Status |
+| Tab | What it does |
 |---|---|
-| Bulk Totals | ✅ Ready |
-| Orders | ✅ Ready |
-| Overlays | ✅ Ready |
-| Late Orders | ✅ Ready |
-| Renaming | ✅ Ready |
+| Process Orders | This week's picklists: Bulk Totals, then Orders, then Apply Overlays |
+| Late Orders | Overlays and bin numbers for late orders, from a typed-in starting number |
+| Rename Picklists | Adds the location prefix to picklist file names |
 
-### Bulk Totals
+The previous five-tab version is kept on the `v1-five-tabs` branch so it can be restored.
 
-1. Choose one or more picklist PDFs.
-2. Click **Enter Bulk Totals**. Each picklist's Bulk Delivery Order quantities and
-   city order count go into `Totals_New.xlsx`, in its drop-off location's column on the
-   `Enter Week 1-3` or `Enter Week 2-4` sheet. That column is cleared first.
+### Process Orders
 
-### Orders
+1. Choose this week's picklist PDFs.
+2. **Bulk Totals** – each picklist's Bulk Delivery Order quantities and city order count go
+   into `Totals_New.xlsx`, in the drop-off location's column on the `Enter Week 1-3` or
+   `Enter Week 2-4` sheet (that column is cleared first).
+3. **Orders** (appears when Bulk Totals finishes without errors) – one row per recipient
+   (name, ward, quantity per item column) on the location's sheet in `Truck_Wk_1-3.xlsx` or
+   `Truck_Wk_2-4.xlsx`. The Name-to-Turkey columns, rows 4–43, are cleared first; the ward
+   goes in the "Ward" column, or the blank column after "Name" when that heading is blank.
+4. **Apply Overlays** (appears when Orders finishes without errors) – form overlays and bin
+   numbers (from each location's starting number, `BIN_NUMBER_MAP`), optionally combined
+   into one PDF. Files are named with the location prefix and `_with_overlays`.
 
-Run **Bulk Totals** first. The Orders tab then uses the same picklists, so they
-are not chosen again. (If the page is
-reloaded in between, run Bulk Totals again first – it is safe to re-run.)
-
-1. Check the picklists listed (the ones Bulk Totals just processed).
-2. Click **Enter Orders**. Each recipient's order goes on one row (from row 4) of the
-   drop-off location's sheet in `Truck_Wk_1-3.xlsx` or `Truck_Wk_2-4.xlsx`: name, ward
-   and the quantity ordered for each item column. The sheet's Name-to-Turkey columns
-   (rows 4–43) are cleared first; the bin-number column is left alone.
-
-Item names are matched to the column headings with `ORDERS_PRODUCT_NAME_MAPPING`
-in `js/config.js` (English and Spanish). Both workbooks are in the Excel Files folder.
-
-### Overlays
-
-Can be run on its own at any time. After Bulk Totals, this week's picklists are
-already loaded here (choosing different files is still possible).
-
-1. Choose the week's picklist PDFs (or use the ones already loaded).
-2. Click **Apply Overlays** and download the finished files.
-
-Bin numbers start at each drop-off location's number (`BIN_NUMBER_MAP` in `js/config.js`).
-Output files get the location prefix (for example `H_`) and the `_with_overlays` suffix.
-Both order-sheet formats are supported: the old format (to Mar 2026) and the new
-format (Dec 2026), where the overlays are moved, rotated and scaled to fit.
-
-**Where finished files go:** choose a folder once with **Choose folder…** (shown above
-the Process button on Overlays and Late Orders); finished PDFs are then saved straight into
-it, and the page remembers it. Without a folder they are downloaded.
+Steps 2–4 sit side by side so the status window stays in place. Choosing different
+picklists hides steps 3 and 4 again. Both old (to Mar 2026) and new (Dec 2026) order-sheet
+formats are supported.
 
 ### Late Orders
 
@@ -60,7 +39,7 @@ it, and the page remembers it. Without a folder they are downloaded.
 2. Enter the starting bin number. Numbering continues across all the files.
 3. Optionally combine everything into one PDF, then click **Apply Overlays**.
 
-### Renaming
+### Rename Picklists
 
 Chrome does not allow a web page to rename files inside the Downloads folder itself,
 so the picklists are kept in their own folder (for example `C:\BSOP+\Picklists`; Chrome's
@@ -77,7 +56,7 @@ Needs Chrome or Edge.
 ### The Excel Files folder (one-time setup per computer)
 
 The first time on each computer, click **Connect Excel Files folder…** (shown on the
-Bulk Totals tab) and pick the folder that holds `Totals_New.xlsx` and the Truck
+Process Orders tab) and pick the folder that holds `Totals_New.xlsx` and the Truck
 workbooks. The page remembers it; after that the workbooks are found by name and
 saved in place. The browser may ask once per visit for permission to edit the folder.
 Close the workbook in Excel before processing.
@@ -105,7 +84,6 @@ index.html            the page
 css/style.css         styling
 js/app.js             tabs
 js/ui-*.js            page wiring for each tab
-js/week.js            this week's picklists, shared from Bulk Totals to Orders
 js/overlay.js         overlay logic (port of overlay_*.py)
 js/bulk.js            bulk totals logic (port of pdf_extractor.py / excel_writer.py)
 js/orders.js          orders logic (port of bishops_extractor.py / bishops_excel_writer.py)

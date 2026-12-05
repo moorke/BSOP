@@ -1,4 +1,4 @@
-// The "Excel Files" folder bar shown on the Bulk Totals and Orders tabs.
+// The "Excel Files" folder bar on the Process Orders tab.
 
 import { LinkedFolder, canSaveInPlace } from './workbook-file.js';
 
