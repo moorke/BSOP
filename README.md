@@ -97,6 +97,15 @@ assets/overlays/      overlay PDFs
 vendor/               pdf.js (Mozilla), pdf-lib and fflate, bundled so the page doesn't depend on outside sites
 ```
 
+## Releasing a change
+
+Stamp a new version before pushing, so browsers fetch fresh files instead of reusing
+cached ones (and the new version shows at the bottom of the page):
+
+```
+python tools/stamp_version.py 2026-12-06a
+```
+
 ## Running locally
 
 The page must be served over http (browsers block module scripts from `file://`):

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BSOP – Bishops Storehouse Orders Processor</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-05d">
 </head>
 <body>
   <header class="top">
@@ -156,9 +156,32 @@
   <footer class="wrap foot">
     Everything is processed on this computer. Picklists and workbooks are never uploaded –
     only the page itself comes from the internet.
-    <span class="version">Version 2026-12-05c</span>
+    <span class="version">Version 2026-12-05d</span>
   </footer>
 
-  <script type="module" src="js/app.js"></script>
+  <!-- Each release gets a new version so browsers fetch fresh program files. -->
+  <script type="importmap">
+{
+  "imports": {
+    "./js/app.js": "./js/app.js?v=2026-12-05d",
+    "./js/bulk.js": "./js/bulk.js?v=2026-12-05d",
+    "./js/config.js": "./js/config.js?v=2026-12-05d",
+    "./js/orders.js": "./js/orders.js?v=2026-12-05d",
+    "./js/overlay.js": "./js/overlay.js?v=2026-12-05d",
+    "./js/pdf-text.js": "./js/pdf-text.js?v=2026-12-05d",
+    "./js/rename.js": "./js/rename.js?v=2026-12-05d",
+    "./js/ui-common.js": "./js/ui-common.js?v=2026-12-05d",
+    "./js/ui-folder.js": "./js/ui-folder.js?v=2026-12-05d",
+    "./js/ui-late.js": "./js/ui-late.js?v=2026-12-05d",
+    "./js/ui-output.js": "./js/ui-output.js?v=2026-12-05d",
+    "./js/ui-overlay.js": "./js/ui-overlay.js?v=2026-12-05d",
+    "./js/ui-process.js": "./js/ui-process.js?v=2026-12-05d",
+    "./js/ui-rename.js": "./js/ui-rename.js?v=2026-12-05d",
+    "./js/workbook-file.js": "./js/workbook-file.js?v=2026-12-05d",
+    "./js/xlsx-patch.js": "./js/xlsx-patch.js?v=2026-12-05d"
+  }
+}
+  </script>
+  <script type="module" src="js/app.js?v=2026-12-05d"></script>
 </body>
 </html>
