@@ -17,13 +17,13 @@ function render() {
       btn.hidden = true;
     } else if (outputFolder.connected) {
       bar.className = 'out-bar ok';
-      text.innerHTML = 'Finished files are saved to the <strong></strong> folder.';
+      text.innerHTML = 'Overlay files are saved to the <strong></strong> folder.';
       text.querySelector('strong').textContent = outputFolder.name;
       btn.textContent = 'Change folder…';
       btn.hidden = false;
     } else {
       bar.className = 'out-bar';
-      text.textContent = 'Choose a folder for the finished files (one-time setup on this computer). Until then they are downloaded.';
+      text.textContent = 'Choose folder for saving overlay files';
       btn.textContent = 'Choose folder…';
       btn.hidden = false;
     }
