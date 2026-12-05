@@ -9,7 +9,7 @@ the storehouse computers.
 
 | Tab | What it does |
 |---|---|
-| Process Orders | This week's picklists: Bulk Totals, then Orders, then Apply Overlays |
+| Process Orders | This week's picklists: Bulk, then Orders, then Apply Overlays |
 | Late Orders | Overlays and bin numbers for late orders, from a typed-in starting number |
 | Rename Picklists | Adds the location prefix to picklist file names |
 
@@ -18,10 +18,10 @@ The previous five-tab version is kept on the `v1-five-tabs` branch so it can be 
 ### Process Orders
 
 1. Choose this week's picklist PDFs.
-2. **Bulk Totals** – each picklist's Bulk Delivery Order quantities and city order count go
+2. **Bulk** – each picklist's Bulk Delivery Order quantities and city order count go
    into `Totals_New.xlsx`, in the drop-off location's column on the `Enter Week 1-3` or
    `Enter Week 2-4` sheet (that column is cleared first).
-3. **Orders** (appears when Bulk Totals finishes without errors) – one row per recipient
+3. **Orders** (appears when Bulk finishes without errors) – one row per recipient
    (name, ward, quantity per item column) on the location's sheet in `Truck_Wk_1-3.xlsx` or
    `Truck_Wk_2-4.xlsx`. The Name-to-Turkey columns, rows 4–43, are cleared first; the ward
    goes in the "Ward" column, or the blank column after "Name" when that heading is blank.
@@ -31,7 +31,7 @@ The previous five-tab version is kept on the `v1-five-tabs` branch so it can be 
 
 Steps 2–4 sit side by side so the status window stays in place. When Apply Overlays
 finishes without errors, steps 3 and 4 are replaced by **Processing Complete**. Choosing
-different picklists (or clicking Bulk Totals again) starts over. Both old (to Mar 2026) and new (Dec 2026) order-sheet
+different picklists (or clicking Bulk again) starts over. Both old (to Mar 2026) and new (Dec 2026) order-sheet
 formats are supported.
 
 ### Late Orders

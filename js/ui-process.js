@@ -261,5 +261,5 @@ overlaysBtn.addEventListener('click', async () => {
 
 folderReady.then(() => {
   updateButtons();
-  log('Ready. Choose this week\'s picklist PDF file(s), then click Bulk Totals.');
+  log('Ready. Choose this week\'s picklist PDF file(s), then click Bulk.');
 });
