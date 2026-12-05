@@ -69,6 +69,20 @@ Only the cells being filled in are changed. Formatting, formulas, print settings
 all other sheets are left exactly as they were, and Excel recalculates the totals
 when the workbook is opened. Workbook names are set in `EXCEL_FILES` in `js/config.js`.
 
+## Installing as an app (taskbar icon)
+
+The page can be installed as an app in Chrome or Edge; it then opens in its own window
+with the BSOP icon (a box with a checklist) and can be pinned to the taskbar.
+
+- **Chrome:** ⋮ menu → **Cast, save, and share → Install page as app…** (or the install
+  icon at the right of the address bar) → **Install**. Then right-click the BSOP icon on the
+  taskbar → **Pin to taskbar**.
+- **Edge:** ⋯ menu → **Apps → Install this site as an app** → **Install**, then pin it the
+  same way (Edge also offers "Pin to taskbar" right after installing).
+
+The installed app uses the same connected folders as the browser and updates itself
+with the website. App details are in `manifest.webmanifest`; icons are in `icons/`.
+
 ## Changing settings
 
 All settings are in [`js/config.js`](js/config.js): bin starting numbers, file-name
@@ -94,6 +108,8 @@ js/xlsx-patch.js      edits individual cells inside an .xlsx without touching th
 js/workbook-file.js   opening / saving workbooks in the Excel Files folder
 js/config.js          settings
 assets/overlays/      overlay PDFs
+icons/, favicon.ico   app and browser-tab icons
+manifest.webmanifest  app name and icons for installing as an app
 vendor/               pdf.js (Mozilla), pdf-lib and fflate, bundled so the page doesn't depend on outside sites
 ```
 
