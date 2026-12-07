@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * BSOP History – receives processing summaries from the BSOP web app and
  * adds them as rows to the "History" tab of this Google Sheet.
