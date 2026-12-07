@@ -291,4 +291,4 @@ export const ORDERS_ITEM_CLEANING_PATTERNS = [
 // (tools/google-sheet/BSOP_History.gs). After each step BSOP sends a short
 // summary row there – file names, city, counts, results; never recipient
 // names. Leave empty to turn reporting off.
-export const HISTORY_URL = '';
+export const HISTORY_URL = 'https://script.google.com/macros/s/AKfycbzxjxOHH0Bec-iyxWx7hl3o33drX4alg2Q1x4OaqUj_rRD3zCNeh6_P3f9oaj2GhQSiEw/exec';

@@ -137,5 +137,19 @@ then open http://localhost:8000.
 Everything is processed in the browser on the computer using the page. Picklists and
 workbooks are never uploaded; only the page itself (this repository) comes from GitHub.
 
+### Processing history
+
+After each step the page sends a short summary to the coordinator's Google Sheet
+("History" tab): date and time, step, picklist file name, city, OK/Failed/Skipped,
+counts (e.g. "28 orders → Truck_Wk_1-3.xlsx "Salem" rows 4–31"), any error message
+and the BSOP version. No recipient names, wards or order details are sent.
+
+- The sheet receives rows through a Google Apps Script web app –
+  `tools/google-sheet/BSOP_History.gs` (setup steps are at the top of the file).
+- The web app address is `HISTORY_URL` in `js/config.js`. Set it to `''` to switch
+  reporting off. If the address changes (new deployment), update it there.
+- If the internet or the sheet is unavailable, processing still works; the page just
+  notes that the summary couldn't be sent.
+
 Don't commit picklists or filled-in workbooks to this repository – they contain
 recipients' names. `.gitignore` blocks PDFs and Excel files outside `assets/`.
