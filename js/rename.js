@@ -6,6 +6,7 @@
 // access to, and never inside the Downloads folder itself – so the picklists
 // are kept in their own folder (e.g. C:\BSOP+\Picklists), connected once.
 
+import { FILENAME_PREFIX } from './config.js';
 import { openPdf, readAllPages } from './pdf-text.js';
 import { identifyPagePairs, extractDropoffLocation, filenamePrefixFor, hasPrefix } from './overlay.js';
 
@@ -19,7 +20,7 @@ export async function prefixForPdf(bytes) {
   const location = pairs[0]?.pickupLocation || extractDropoffLocation(pages);
   if (!location) return { prefix: '', reason: 'No pickup location found – is this a picklist?' };
   const prefix = filenamePrefixFor(location);
-  return prefix ? { prefix, location } : { prefix: '', reason: `No prefix set for "${location}"` };
+  return prefix ? { prefix, location: Object.keys(FILENAME_PREFIX).find(n => location.includes(n)) } : { prefix: '', reason: `No prefix set for "${location}"` };
 }
 
 export const alreadyPrefixed = name => hasPrefix(name.replace(/\.pdf$/i, ''));
@@ -44,12 +45,12 @@ export async function renameChosenFiles(folder, handles, log = () => {}) {
       if (!path || path.length !== 1) {
         throw new Error(`Not in the "${folder.name}" folder – choose picklists from that folder`);
       }
-      const { prefix, reason } = await prefixForPdf(new Uint8Array(await (await h.getFile()).arrayBuffer()));
+      const { prefix, reason, location } = await prefixForPdf(new Uint8Array(await (await h.getFile()).arrayBuffer()));
       if (!prefix) throw new Error(reason);
       const newName = prefix + oldName;
       await folder.rename(oldName, newName);
       out.renamed++;
-      out.results.push({ handle: h, oldName, newName, status: 'renamed' });
+      out.results.push({ handle: h, oldName, newName, location, status: 'renamed' });
       log(`✓ ${oldName}  →  ${newName}`, 'ok');
     } catch (e) {
       const message = e.name === 'NoModificationAllowedError'

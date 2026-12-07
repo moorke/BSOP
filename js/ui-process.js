@@ -15,6 +15,7 @@ import { excelFolder, canSaveInPlace, onFolderChange, folderReady } from './ui-f
 import { outputFolder, setupOutputBar } from './ui-output.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
 import { EXCEL_FILES, OVERLAY_FILES } from './config.js';
+import { reportHistory } from './history.js';
 
 const $ = id => document.getElementById(id);
 const log = makeLogger($('proc-log'));
@@ -80,25 +81,38 @@ async function excelPermission() {
   return false;
 }
 
-// Save a workbook back to the folder, or download it. Returns true when saved.
+// Save a workbook back to the folder, or download it.
+// Returns '' when saved, otherwise the error message.
 async function saveWorkbook(name, bytes) {
   if (canSaveInPlace) {
     try {
       await excelFolder.write(name, bytes);
       log(`[OK] Saved ${name}`, 'ok');
-      return true;
+      return '';
     } catch (e) {
       log(`ERROR: ${e.message}`, 'err');
       log.link('Download the updated workbook instead: ', name, URL.createObjectURL(new Blob([bytes], { type: XLSX })), { download: name, cls: '' });
-      return false;
+      return e.message;
     }
   }
   downloadBytes(bytes, name);
   log(`[OK] Downloaded the updated ${name} – replace your copy with it.`, 'ok');
-  return true;
+  return '';
 }
 
-async function run(title, task) {
+// A history row for one picklist.
+const okRow = (step, file, city, details) => ({ step, picklist: file.name, city: city || '', result: 'OK', details, error: '' });
+const failRow = (step, file, error, city = '') => ({ step, picklist: file.name, city, result: 'Failed', details: '', error });
+
+// Mark the picklists that went into a workbook as failed when it couldn't be saved.
+function failUnsaved(rows, error) {
+  for (const r of rows) if (r.result === 'OK') { r.result = 'Failed'; r.error = error; }
+}
+
+// Run one step. task() returns its history rows; they're sent to the
+// history sheet (if set up). An error that stops the whole step is reported
+// as a failure for every picklist.
+async function run(title, step, files, task) {
   busy = true;
   updateButtons();
   log('');
@@ -106,15 +120,18 @@ async function run(title, task) {
   log(title, 'head');
   log(`Started: ${new Date().toLocaleString()}`);
   log.rule();
+  let rows = [];
   try {
-    await task();
+    rows = (await task()) || [];
   } catch (e) {
     console.error(e);
     log(`ERROR: ${e.message}`, 'err');
+    rows = files.map(f => failRow(step, f, e.message));
   } finally {
     busy = false;
     updateButtons();
   }
+  reportHistory(rows, log);
 }
 
 // --------------------------------------------------------------- step 2
@@ -125,10 +142,11 @@ bulkBtn.addEventListener('click', async () => {
   ordersDone = false;
   overlaysDone = false;
   const files = picker.files;
-  await run(`BULK TOTALS – ${files.length} picklist(s)`, async () => {
+  await run(`BULK TOTALS – ${files.length} picklist(s)`, 'Bulk', files, async () => {
     const name = canSaveInPlace ? EXCEL_FILES.totals : fallbackTotals.name;
     const wb = Workbook.open(canSaveInPlace ? await excelFolder.read(name) : new Uint8Array(await fallbackTotals.arrayBuffer()));
     let failed = 0;
+    const rows = [];
     for (const [i, file] of files.entries()) {
       log(`[${i + 1}/${files.length}] ${file.name}`, 'head');
       try {
@@ -137,16 +155,21 @@ bulkBtn.addEventListener('click', async () => {
         if (!data.location) throw new Error('Could not find the drop-off location');
         const r = writeBulkToWorkbook(wb, data);
         log(`  ${data.location}: ${r.matched} quantities and ${data.totalOrders ?? '?'} city orders written to "${r.sheetName}" column ${r.column}`);
+        rows.push(okRow('Bulk', file, data.location,
+          `${r.matched} quantities, ${data.totalOrders ?? '?'} city orders → ${name} "${r.sheetName}" col ${r.column}`));
       } catch (e) {
         failed++;
         log(`  [FAILED] ${e.message}`, 'err');
+        rows.push(failRow('Bulk', file, e.message));
       }
     }
-    if (failed === files.length) { log(`DONE: all ${failed} failed – nothing saved`, 'err'); return; }
-    const saved = await saveWorkbook(name, wb.save());
-    bulkDone = saved && failed === 0;
-    log(`DONE: ${files.length - failed} succeeded, ${failed} failed`, failed || !saved ? 'err' : 'ok');
+    if (failed === files.length) { log(`DONE: all ${failed} failed – nothing saved`, 'err'); return rows; }
+    const saveError = await saveWorkbook(name, wb.save());
+    if (saveError) failUnsaved(rows, `Could not save ${name}: ${saveError}`);
+    bulkDone = !saveError && failed === 0;
+    log(`DONE: ${files.length - failed} succeeded, ${failed} failed`, failed || saveError ? 'err' : 'ok');
     if (bulkDone) log('Next: step 3, Orders.', 'ok');
+    return rows;
   });
 });
 
@@ -157,7 +180,7 @@ ordersBtn.addEventListener('click', async () => {
   ordersDone = false;
   overlaysDone = false;
   const files = picker.files;
-  await run(`ORDERS – ${files.length} picklist(s)`, async () => {
+  await run(`ORDERS – ${files.length} picklist(s)`, 'Orders', files, async () => {
     const books = new Map();
     const bookFor = async name => {
       if (!books.has(name)) {
@@ -174,6 +197,8 @@ ordersBtn.addEventListener('click', async () => {
     };
 
     let failed = 0, recipients = 0;
+    const rows = [];
+    const rowsByBook = new Map();      // workbook name -> rows written into it
     for (const [i, file] of files.entries()) {
       log(`[${i + 1}/${files.length}] ${file.name}`, 'head');
       try {
@@ -186,16 +211,25 @@ ordersBtn.addEventListener('click', async () => {
         const r = writeOrdersToWorkbook(await bookFor(wbName), location, orders);
         log(`  ${location}: ${orders.length} order(s) written to "${r.sheetName}" in ${wbName}, rows ${r.rows}`);
         recipients += orders.length;
+        const row = okRow('Orders', file, location, `${orders.length} orders → ${wbName} "${r.sheetName}" rows ${r.rows}`);
+        rows.push(row);
+        if (!rowsByBook.has(wbName)) rowsByBook.set(wbName, []);
+        rowsByBook.get(wbName).push(row);
       } catch (e) {
         failed++;
         log(`  [FAILED] ${e.message}`, 'err');
+        rows.push(failRow('Orders', file, e.message));
       }
     }
     let allSaved = true;
-    for (const [name, wb] of books) allSaved = (await saveWorkbook(name, wb.save())) && allSaved;
+    for (const [name, wb] of books) {
+      const saveError = await saveWorkbook(name, wb.save());
+      if (saveError) { allSaved = false; failUnsaved(rowsByBook.get(name) || [], `Could not save ${name}: ${saveError}`); }
+    }
     ordersDone = failed === 0 && books.size > 0 && allSaved;
     log(`DONE: ${files.length - failed} succeeded, ${failed} failed, ${recipients} orders`, failed || !allSaved ? 'err' : 'ok');
     if (ordersDone) log('Next: step 4, Apply Overlays.', 'ok');
+    return rows;
   });
 });
 
@@ -210,25 +244,28 @@ overlaysBtn.addEventListener('click', async () => {
   }
   overlaysDone = false;
   const files = picker.files;
-  await run(`APPLY OVERLAYS – ${files.length} picklist(s)`, async () => {
+  await run(`APPLY OVERLAYS – ${files.length} picklist(s)`, 'Overlays', files, async () => {
     const overlayBytes = await loadOverlayBytes(OVERLAY_FILES);
 
+    // Returns where the file went, for the history.
     const deliver = async (name, bytes) => {
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       if (useFolder) {
         try {
           await outputFolder.write(name, bytes, { create: true });
           log.link(`  [OK] Saved to ${outputFolder.name}: `, name, url);
-          return;
+          return `saved to ${outputFolder.name} as ${name}`;
         } catch (e) {
           log(`  ERROR saving ${name}: ${e.message}`, 'err');
         }
       }
       log.link('  [OK] Ready – click to download: ', name, url, { download: name });
+      return `${name} offered for download (not saved to a folder)`;
     };
 
     let failed = 0, recipients = 0;
     const finished = [];
+    const rows = [];
     for (const [i, file] of files.entries()) {
       log(`[${i + 1}/${files.length}] ${file.name}`, 'head');
       try {
@@ -238,12 +275,14 @@ overlaysBtn.addEventListener('click', async () => {
         const first = res.pairs[0].binNumber;
         const last = res.pairs[res.pairs.length - 1].binNumber;
         log(`  ${res.dropoff || ''}: ${res.pairs.length} order(s), bins ${first} to ${last}`);
-        await deliver(res.outputName, res.outputBytes);
+        const where = await deliver(res.outputName, res.outputBytes);
         finished.push(res.outputBytes);
         recipients += res.pairs.length;
+        rows.push(okRow('Overlays', file, res.dropoff, `${res.pairs.length} orders, bins ${first}–${last}, ${where}`));
       } catch (e) {
         failed++;
         log(`  [FAILED] ${e.message}`, 'err');
+        rows.push(failRow('Overlays', file, e.message));
       }
     }
     if ($('proc-combine').checked && finished.length >= 2) {
@@ -256,6 +295,7 @@ overlaysBtn.addEventListener('click', async () => {
     log(`DONE: ${files.length - failed} succeeded, ${failed} failed, ${recipients} orders`, failed ? 'err' : 'ok');
     overlaysDone = failed === 0;
     if (overlaysDone) log('Processing complete.', 'ok');
+    return rows;
   });
 });
 

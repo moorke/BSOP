@@ -3,6 +3,13 @@
 import './ui-process.js';
 import './ui-late.js';
 import './ui-rename.js';
+import { historyOn } from './history.js';
+
+if (historyOn) {
+  document.getElementById('privacy-note').textContent =
+    'Everything is processed on this computer. Picklists and workbooks are never uploaded – '
+    + 'only a short processing summary (file names, cities and counts, no recipient names) is sent to the BSOP coordinator.';
+}
 
 const tabs = [...document.querySelectorAll('.tab')];
 

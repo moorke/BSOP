@@ -281,3 +281,14 @@ export const ORDERS_ITEM_CLEANING_PATTERNS = [
   /\s+paquete\s+de\s+\d+$/i, /\s+paquete\s+de\.\.\.$/i, /\s+[\d.]+\s+lb\s+paq.*$/i,
   /\s+cabeza$/i, /\s+hogaza$/i, /\s+rollo$/i,
 ];
+
+
+// =============================================================================
+// PROCESSING HISTORY (Google Sheet)
+// =============================================================================
+
+// Web app address of the "BSOP History" Google Sheet script
+// (tools/google-sheet/BSOP_History.gs). After each step BSOP sends a short
+// summary row there – file names, city, counts, results; never recipient
+// names. Leave empty to turn reporting off.
+export const HISTORY_URL = '';

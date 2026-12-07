@@ -6,6 +6,7 @@
 import { LinkedFolder, canSaveInPlace } from './workbook-file.js';
 import { renameChosenFiles, alreadyPrefixed } from './rename.js';
 import { makeLogger } from './ui-common.js';
+import { reportHistory } from './history.js';
 
 const $ = id => document.getElementById(id);
 const log = makeLogger($('rename-log'));
@@ -99,6 +100,14 @@ runBtn.addEventListener('click', async () => {
     log(`Renamed: ${r.renamed}   Already prefixed: ${r.skipped}   Errors: ${r.failed}`, r.failed ? 'err' : 'ok');
     log.rule();
     // Keep only the files that still need renaming, so Rename Files can be clicked again.
+    reportHistory(r.results.map(x => ({
+      step: 'Rename',
+      picklist: x.oldName,
+      city: x.location || '',
+      result: x.status === 'renamed' ? 'OK' : x.status === 'skipped' ? 'Skipped' : 'Failed',
+      details: x.status === 'renamed' ? `renamed to ${x.newName}` : x.status === 'skipped' ? 'already has a prefix' : '',
+      error: x.message || '',
+    })), log);
     chosen = r.results.filter(x => x.status === 'failed').map(x => x.handle);
   } catch (e) {
     log(`ERROR: ${e.message}`, 'err');

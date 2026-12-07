@@ -5,6 +5,7 @@ import { OVERLAY_FILES } from './config.js';
 import { processPicklist, combinePdfs, loadOverlayBytes } from './overlay.js';
 import { makeLogger, setupPdfPicker } from './ui-common.js';
 import { outputFolder, canSaveInPlace, setupOutputBar } from './ui-output.js';
+import { reportHistory } from './history.js';
 
 /**
  * @param {string}  p     id prefix of the panel's elements ('' or 'late-')
@@ -96,17 +97,20 @@ export function setupOverlayPanel(p, late) {
     log(`Started: ${new Date().toLocaleString()}`);
     log.rule();
 
+    const STEP = late ? 'Late Orders' : 'Overlays';
     let overlayBytes;
     try {
       overlayBytes = await loadOverlayBytes(OVERLAY_FILES);
     } catch (e) {
       log(`ERROR: ${e.message}`, 'err');
+      reportHistory(files.map(f => ({ step: STEP, picklist: f.name, city: '', result: 'Failed', details: '', error: e.message })), log);
       updateRunState();
       return;
     }
 
     let ok = 0, failed = 0, recipients = 0;
     const finished = [];
+    const rows = [];
 
     for (const [i, file] of files.entries()) {
       log('');
@@ -128,12 +132,15 @@ export function setupOverlayPanel(p, late) {
         const where = await deliver(res.outputName, res.outputBytes, `${res.pairs.length} orders, bins ${first}–${last}`);
         finished.push(res.outputBytes);
         log(`  [OK] ${where}`, 'ok');
+        rows.push({ step: STEP, picklist: file.name, city: res.dropoff || '', result: 'OK',
+                    details: `${res.pairs.length} orders, bins ${first}–${last}, ${where[0].toLowerCase() + where.slice(1)}`, error: '' });
         ok++;
         recipients += res.pairs.length;
         if (late) nextBin = last + 1;
       } catch (e) {
         console.error(e);
         log(`  [FAILED] ${e.message}`, 'err');
+        rows.push({ step: STEP, picklist: file.name, city: '', result: 'Failed', details: '', error: e.message });
         failed++;
       }
     }
@@ -154,6 +161,7 @@ export function setupOverlayPanel(p, late) {
     log(`DONE: ${ok} succeeded, ${failed} failed, ${recipients} orders`, failed ? 'err' : 'ok');
     if (late && ok) log(`Bin numbers used: ${firstBin} to ${nextBin - 1}`);
     log.rule();
+    reportHistory(rows, log);
     updateRunState();
   });
 
